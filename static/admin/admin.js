@@ -117,7 +117,7 @@
       var note = h('textarea', { rows: 4, placeholder: 'Poznámka (vidí jen makléř)' }); note.value = x.note || '';
       var grid = h('div', { class: 'ph' });
       var dl = daysLeft(x);
-      var rowsDl = [['Telefon', h('a', { href: 'tel:' + x.phone.replace(/[^+0-9]/g, ''), text: x.phone })], ['E-mail', h('a', { href: 'mailto:' + x.email, text: x.email })],
+      var rowsDl = [['Telefon', h('a', { href: 'tel:' + x.phone.replace(/[^+0-9]/g, ''), text: x.phone })], ['E-mail', x.email ? h('a', { href: 'mailto:' + x.email, text: x.email }) : h('span', { text: 'neuvedeno' })],
         ['Nemovitost', x.property_type + (x.disposition ? ' ' + x.disposition : '')], ['Město / obec', x.city], ['Plocha', x.area_m2 ? x.area_m2 + ' m²' : ''],
         ['Požadované nájemné', x.rent_czk ? x.rent_czk.toLocaleString('cs-CZ') + ' Kč / měsíc' : ''], ['K dispozici od', x.available_from || ''], ['Zájem o pomoc', x.help || ''],
         ['Přijato', fmtDate(x.created_at)], ['Zdroj', x.source || '']].filter(function (p) { return p[1]; });

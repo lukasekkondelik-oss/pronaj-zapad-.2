@@ -382,3 +382,13 @@ summary{display:flex}
 .minis{display:flex;gap:22px;flex-wrap:wrap}
 .hero-video h1{max-width:24ch}
 .tl-head{max-width:760px}.tl-head h2{max-width:22ch}
+
+/* dvoukrokový formulář */
+.form fieldset{border:0;margin:0;padding:0;min-width:0}
+.form fieldset[hidden]{display:none}
+.form legend{font:500 1.5rem var(--serif);color:var(--navy);padding:0;margin:0 0 14px}
+.form .opt{font:400 .9rem var(--sans);color:var(--muted)}
+.stepno{margin:0 0 6px;font:600 .72rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d)}
+.form .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.btn.ghost-dark{background:transparent;color:var(--navy);border:1px solid var(--line)}
+.btn.ghost-dark:hover{background:var(--cream);color:var(--navy)}

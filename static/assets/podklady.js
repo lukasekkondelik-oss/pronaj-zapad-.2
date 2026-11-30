@@ -28,7 +28,22 @@
   document.querySelectorAll('form[data-podklady]').forEach(function (f) {
     var input = f.querySelector('[data-fotky]'), grid = f.querySelector('[data-prev]'), msg = f.querySelector('.msg'),
         btn = f.querySelector('button[type=submit]'), opened = Date.now(), items = [], busy = false;
-    var prog = document.createElement('div'); prog.className = 'prog'; prog.innerHTML = '<i></i>'; btn.parentNode.insertBefore(prog, msg);
+    // dvě obrazovky: povinné údaje, pak nepovinné
+    var st1 = f.querySelector('[data-step="1"]'), st2 = f.querySelector('[data-step="2"]'), no = f.querySelector('[data-stepno]');
+    function go(n) {
+      if (!st1 || !st2) return;
+      st1.hidden = n !== 1; st2.hidden = n !== 2;
+      if (no) no.innerHTML = 'Krok <b>' + n + '</b> ze 2';
+      var first = (n === 1 ? st1 : st2).querySelector('input:not([type=hidden]):not([tabindex="-1"]),select,textarea'); if (first) { try { first.focus({ preventScroll: false }); } catch (e) {} }
+    }
+    var nx = f.querySelector('[data-next]'), bk = f.querySelector('[data-back]');
+    if (nx) nx.addEventListener('click', function () {
+      var bad = [].slice.call(st1.querySelectorAll('input,select,textarea')).filter(function (el) { return !el.checkValidity(); });
+      if (bad.length) { bad[0].reportValidity(); return; }
+      go(2);
+    });
+    if (bk) bk.addEventListener('click', function () { go(1); });
+    var prog = document.createElement('div'); prog.className = 'prog'; prog.innerHTML = '<i></i>'; msg.parentNode.insertBefore(prog, msg);
     var bar = prog.firstChild;
 
     function show(t, c) { msg.className = 'msg ' + c; msg.textContent = t; }
@@ -77,13 +92,17 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       if (busy) return;
-      if (!f.checkValidity()) { f.reportValidity(); return; }
+      if (!f.checkValidity()) {
+        var badEl = [].slice.call(f.elements).filter(function (el) { return el.willValidate && !el.checkValidity(); })[0];
+        if (badEl && st1 && st1.contains(badEl)) go(1);
+        (badEl || f).reportValidity ? (badEl || f).reportValidity() : 0; return;
+      }
       var d = {}; new FormData(f).forEach(function (v, k) { if (k !== 'cf-turnstile-response' && k !== 'fotky') d[k] = v; });
       d.souhlas = f.querySelector('[name=souhlas]').checked;
       d.zdroj = location.pathname; d.otevreno = opened; d.fotek = items.length;
       var t = f.querySelector('[name=cf-turnstile-response]');
       if (f.querySelector('.cf-turnstile')) {
-        if (!t || !t.value) { show('Potvrďte prosím, že nejste robot.', 'err'); return; }
+        if (!t || !t.value) { show('Ověření proti robotům se ještě dokončuje. Zkuste to za okamžik znovu.', 'err'); return; }
         d.turnstile = t.value;
       }
       busy = true; btn.disabled = true; show('Odesílám…', 'ok'); setProgress(5);
@@ -93,7 +112,7 @@
         show(text || 'Odeslání se nepovedlo. Zkuste to prosím znovu, nebo zavolejte na ' + PHONE + '.', 'err');
       };
       post(API, d).then(function (r) {
-        if (r.__status === 422) return fail('Zkontrolujte prosím vyplněné údaje (jméno, telefon, e-mail).');
+        if (r.__status === 422) return fail('Zkontrolujte prosím vyplněné údaje (jméno, telefon, případně e-mail).');
         if (!r.ok) return fail(r.chyba && r.__status < 500 ? r.chyba : null);
         var done = 0, total = items.length;
         show(total ? 'Nahrávám fotky…' : 'Odesílám…', 'ok');
@@ -103,7 +122,7 @@
           return post(API + '?akce=dokoncit', { id: r.id, token: r.token }).then(function (x) {
             if (!x.ok) return fail();
             items.forEach(function (it) { URL.revokeObjectURL(it.url); });
-            items = []; draw(); f.reset(); busy = false; btn.disabled = false; setProgress(null);
+            items = []; draw(); f.reset(); go(1); busy = false; btn.disabled = false; setProgress(null);
             if (window.turnstile && f.querySelector('.cf-turnstile')) { try { window.turnstile.reset(); } catch (y) {} }
             show('Děkujeme, vaše údaje i fotky jsme přijali. Ozveme se vám co nejdříve.', 'ok');
           });
@@ -134,7 +153,7 @@
         busy = false; btn.disabled = false;
         if (r.ok) { f.reset(); resetCaptcha(); show('Děkujeme, poptávku jsme přijali. Brzy se vám ozveme a domluvíme prohlídku.', 'ok'); return; }
         resetCaptcha();
-        if (r.__status === 422) show('Zkontrolujte prosím vyplněné údaje (jméno, telefon, e-mail).', 'err');
+        if (r.__status === 422) show('Zkontrolujte prosím vyplněné údaje (jméno, telefon, případně e-mail).', 'err');
         else show((r.chyba && r.__status < 500 ? r.chyba : 'Odeslání se nepovedlo.') + ' Zavolejte nám prosím na ' + PHONE + '.', 'err');
       }).catch(function () { busy = false; btn.disabled = false; resetCaptcha(); show('Odeslání se nepovedlo. Zavolejte nám prosím na ' + PHONE + '.', 'err'); });
     });

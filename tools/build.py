@@ -135,26 +135,34 @@ def form_html(idp="f", place=None):
     opts = lambda xs: "".join(f'<option>{E(x)}</option>' for x in xs)
     city = place["name"] if place else ""
     O_TYP, O_DISP, O_POMOC = opts(["Byt","Rodinný dům","Chata / rekreační objekt","Komerční prostor","Jiné"]), opts(["Garsonka","1+kk","1+1","2+kk","2+1","3+kk","3+1","4+kk a větší","Jiná"]), opts(["Jen zveřejnění nabídky","Zveřejnění + fotografie a text","Prohlídky a komunikace se zájemci","Nájemní smlouva","Kompletní servis","Zatím nevím, poraďte mi"])
-    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs"></div>' if TURNSTILE_SITE_KEY else ""
+    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
     return f'''<form class="form" data-podklady id="{idp}-form" novalidate>
-<h3>Moje nemovitost</h3>
+<p class="stepno" data-stepno aria-live="polite">Krok <b>1</b> ze 2</p>
+<fieldset data-step="1">
+<legend>Moje nemovitost</legend>
 <div class="row"><div><label for="{idp}-typ">Typ nemovitosti</label><select id="{idp}-typ" name="typ" required><option value="">Vyberte typ</option>{O_TYP}</select></div>
-<div><label for="{idp}-disp">Dispozice</label><select id="{idp}-disp" name="dispozice"><option value="">Vyberte dispozici</option>{O_DISP}</select></div></div>
-<div class="row"><div><label for="{idp}-mesto">Město / obec</label><input id="{idp}-mesto" name="mesto" value="{E(city)}" placeholder="Např. Karlovy Vary" required autocomplete="address-level2"></div>
-<div><label for="{idp}-od">K dispozici od</label><input id="{idp}-od" name="od" type="date"></div></div>
-<div class="row"><div><label for="{idp}-plocha">Plocha (m²)</label><input id="{idp}-plocha" name="plocha" inputmode="numeric" placeholder="Např. 60"></div>
-<div><label for="{idp}-najem">Požadované nájemné (Kč/měs.)</label><input id="{idp}-najem" name="najemne" inputmode="numeric" placeholder="Např. 15 000"></div></div>
-<div class="row one"><div><label for="{idp}-popis">Krátký popis nemovitosti</label><textarea id="{idp}-popis" name="popis" placeholder="Základní informace o nemovitosti, stav, vybavení…"></textarea></div></div>
-<div class="row one"><div><label for="{idp}-pomoc">O jakou pomoc máte zájem?</label><select id="{idp}-pomoc" name="pomoc"><option value="">Vyberte možnost</option>{O_POMOC}</select></div></div>
+<div><label for="{idp}-mesto">Město / obec</label><input id="{idp}-mesto" name="mesto" value="{E(city)}" placeholder="Např. Karlovy Vary" required autocomplete="address-level2"></div></div>
 <div class="row"><div><label for="{idp}-jmeno">Jméno a příjmení</label><input id="{idp}-jmeno" name="jmeno" placeholder="Vaše jméno" required autocomplete="name"></div>
 <div><label for="{idp}-tel">Telefon</label><input id="{idp}-tel" name="telefon" type="tel" placeholder="Např. 603 382 392" required autocomplete="tel"></div></div>
-<div class="row one"><div><label for="{idp}-email">E-mail</label><input id="{idp}-email" name="email" type="email" placeholder="Váš e-mail" required autocomplete="email"></div></div>
-<div class="row one"><div><label for="{idp}-fotky">Fotografie (nepovinné, až 12)</label><input id="{idp}-fotky" type="file" accept="image/*" multiple data-fotky>
+<button class="btn" type="button" data-next>Pokračovat →</button>
+</fieldset>
+<fieldset data-step="2" hidden>
+<legend>Víc o nemovitosti <span class="opt">(vše nepovinné)</span></legend>
+<div class="row"><div><label for="{idp}-disp">Dispozice</label><select id="{idp}-disp" name="dispozice"><option value="">Vyberte dispozici</option>{O_DISP}</select></div>
+<div><label for="{idp}-plocha">Plocha (m²)</label><input id="{idp}-plocha" name="plocha" inputmode="numeric" placeholder="Např. 60"></div></div>
+<div class="row"><div><label for="{idp}-najem">Požadované nájemné (Kč/měs.)</label><input id="{idp}-najem" name="najemne" inputmode="numeric" placeholder="Např. 15 000"></div>
+<div><label for="{idp}-od">K dispozici od</label><input id="{idp}-od" name="od" type="date"></div></div>
+<div class="row one"><div><label for="{idp}-popis">Krátký popis nemovitosti</label><textarea id="{idp}-popis" name="popis" placeholder="Stav, vybavení, co je v okolí…"></textarea></div></div>
+<div class="row"><div><label for="{idp}-pomoc">O jakou pomoc máte zájem?</label><select id="{idp}-pomoc" name="pomoc"><option value="">Vyberte možnost</option>{O_POMOC}</select></div>
+<div><label for="{idp}-email">E-mail</label><input id="{idp}-email" name="email" type="email" placeholder="Pošleme vám potvrzení" autocomplete="email"></div></div>
+<div class="row one"><div><label for="{idp}-fotky">Fotografie (až 12)</label><input id="{idp}-fotky" type="file" accept="image/*" multiple data-fotky>
 <p class="hint">Přidejte fotky přímo z telefonu. Před odesláním se automaticky zmenší a uvidí je jen makléř.</p><div class="pgrid" data-prev></div></div></div>
 <div class="hp" aria-hidden="true"><label>Web<input name="web" tabindex="-1" autocomplete="off"></label></div>
 <label class="consent"><input type="checkbox" name="souhlas" required> <span>Přečetl(a) jsem si <a href="/ochrana-osobnich-udaju/">zásady ochrany osobních údajů</a>. Beru na vědomí, že mé údaje a fotografie budou zpracovány za účelem vyřízení mé nabídky.</span></label>
 {captcha}
-<button class="btn" type="submit">Odeslat nabídku →</button>
+<div class="actions"><button class="btn ghost-dark" type="button" data-back>← Zpět</button><button class="btn" type="submit">Odeslat nabídku →</button></div>
+<p class="hint">Nic z tohoto kroku nemusíte vyplňovat, stačí zaškrtnout souhlas a odeslat. Ozveme se v pracovní dny mezi 9 a 17 hodinou.</p>
+</fieldset>
 <p class="msg" role="status" aria-live="polite"></p>
 </form>'''
 
@@ -634,7 +642,7 @@ def listing_page(l):
         gallery = f'<div class="gal"><div class="noimg big">{ICON["image"]}<span>Fotografie připravujeme</span></div></div>'
     intro_bits = [l["type"] + (f' {l["disposition"]}' if l.get("disposition") else ""), where]
     short = f'{" · ".join(intro_bits)}. Nájemné {czk(l["rent_czk"])} měsíčně.'
-    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs"></div>' if TURNSTILE_SITE_KEY else ""
+    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
     inquiry = f'''<form class="form" id="zajem" data-zajemce novalidate>
 <h3>Mám zájem o prohlídku</h3><input type="hidden" name="nabidka_id" value="{E(l["id"])}"><input type="hidden" name="nabidka" value="{E(l["title"])}"><input type="hidden" name="nabidka_url" value="{E(url(path))}"><input type="hidden" name="kontakt" value="{E(name)}">
 <div class="row one"><div><label for="q-jmeno">Jméno a příjmení</label><input id="q-jmeno" name="jmeno" required autocomplete="name"></div></div>

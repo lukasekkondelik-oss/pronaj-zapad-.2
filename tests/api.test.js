@@ -210,3 +210,10 @@ test('cleanup maže i záznamy pro omezení počtu odeslání starší než den'
   const left = mock.tables.inquiry_events.map((e) => e.ip_hash);
   assert.ok(!left.includes('stary')); assert.ok(left.includes('novy'));
 });
+
+test('podklady: e-mail je nepovinný, ale když je, musí být platný', async () => {
+  const bez = await start({ ...GOOD, email: '' });
+  assert.equal(bez.status, 200); assert.equal(bez.body.ok, true);
+  const spatny = await start({ ...GOOD, email: 'neni-email' });
+  assert.equal(spatny.status, 422); assert.deepEqual(spatny.body.chyby, ['email']);
+});
