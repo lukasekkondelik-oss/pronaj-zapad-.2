@@ -65,3 +65,10 @@ Oba scénáře dělají totéž: e-mail makléři na `alfaestate@alfaestate.info
 - Texty od návštěvníků se v e-mailech escapují (`escapeHTML`), aby šlo do upozornění vložit HTML.
 - List v tabulce se jmenuje **„Untitled“**. Přejmenování listu rozbije zápis, dokud se v modulu „Add a Row“ nezmění název listu.
 - Tarif Make nyní povoluje **2 aktivní scénáře**. Další (kontrola Softrealu) vyžaduje vyšší tarif.
+
+## Podpis e-mailu (30. 11. 2026)
+Potvrzovací e-maily odesílateli (modul 3 ve scénářích A a B) končí podpisem realitní kanceláře:
+ALFA ESTATE V&S Partners s.r.o., sídlo V. Meerwalda 57/8, 360 06 Karlovy Vary, provozovna Majakovského 707/29, 360 05 Karlovy Vary – Rybáře,
+www.alfaestate.cz, alfaestate@alfaestate.cz, Vít Čirik tel. 776 686 776, Soňa Petříková tel. 603 382 392 (telefony a e-mail jsou klikací).
+Interní e-maily pro tým (modul 2) podpis nemají. **Logo** se do podpisu doplní později (stejné logo půjde i do Google Workspace),
+stačí přidat obrázek nad podpis v modulu 3 obou scénářů; adresa v podpisu je podle výpisu z rejstříku „V. Meerwalda“ (v podkladu od klientky bylo „W.“, pravděpodobně překlep).
