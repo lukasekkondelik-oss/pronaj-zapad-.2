@@ -170,7 +170,7 @@ def header(active=""):
     return f'''<a class="skip" href="#obsah">Přeskočit na obsah</a>
 <div class="topbar">Zajímá vás jen odhad ceny nemovitosti? <a href="{ODHAD_URL}" target="_blank" rel="noopener">Zjistěte ho zde →</a></div>
 <header class="hdr"><div class="wrap">
-<a class="brand" href="/" aria-label="Pronájmy Západ – úvodní strana">{ROOF}<span><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
+<a class="brand" href="/">{ROOF}<span><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
 <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav class="nav" id="nav" aria-label="Hlavní navigace">
 <a href="/nabidky/">Nabídky</a><a href="/#jak-to-funguje">Pro majitele</a><a href="/#lokality">Lokality</a><a href="/o-nas/">O nás</a><a href="/#faq">Časté dotazy</a>
@@ -184,16 +184,16 @@ def footer():
 <div><a class="brand" href="/">{ROOF}<span><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
 <a class="ftr-logo" href="{MAIN_SITE}" rel="noopener" aria-label="ALFA ESTATE V&amp;S Partners, hlavní web"><img src="/assets/logo-alfa-light.png" alt="ALFA ESTATE V&amp;S Partners" width="180" height="63" loading="lazy"></a>
 <p style="margin-top:18px">Regionální portál pronájmů pro majitele nemovitostí. Provozuje realitní kancelář <a href="{MAIN_SITE}" rel="noopener">ALFA ESTATE V&amp;S Partners</a>, certifikovanou realitní kancelář v Karlových Varech. Člen Realitní komory ČR.</p></div>
-<div><h4>Lokality</h4><ul><li><a href="/nabidky/">Aktuální nabídky</a></li>{pl}<li><a href="/o-nas/">O nás</a></li></ul></div>
-<div><h4>Kontakt</h4><ul>
+<div><h3>Lokality</h3><ul><li><a href="/nabidky/">Aktuální nabídky</a></li>{pl}<li><a href="/o-nas/">O nás</a></li></ul></div>
+<div><h3>Kontakt</h3><ul>
 <li>{E(CO["street"])}, {E(CO["district"])}<br>{CO["zip"]} {CO["city"]}</li>{ph}
 <li><a href="mailto:{CO["email"]}">{CO["email"]}</a></li><li>IČO: {CO["ico"]}<br>DIČ: {CO["dic"]}</li></ul></div>
-<div><h4>Otevírací doba</h4><ul><li>Po – Pá: 9:00 – 17:00</li><li>Sobota: dle dohody</li><li>Neděle: zavřeno</li>
+<div><h3>Otevírací doba</h3><ul><li>Po – Pá: 9:00 – 17:00</li><li>Sobota: dle dohody</li><li>Neděle: zavřeno</li>
 <li><a class="btn sm" href="/#formular" style="color:var(--navy);margin-top:8px">Nabídnout nemovitost</a></li>
 <li><a href="{MAIN_SITE}" rel="noopener">Hlavní web ALFA ESTATE →</a></li>
 <li><a href="{ODHAD_URL}" target="_blank" rel="noopener">Potřebujete odhad ceny? → odhadnemovitostialfa.cz</a></li></ul>
-<h4 class="soc-h">Sledujte nás</h4>
-<a class="soc" href="https://www.instagram.com/alfaestate_vs_partners/" target="_blank" rel="noopener" aria-label="ALFA ESTATE na Instagramu, @alfaestate_vs_partners"><span class="soc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg></span><span class="soc-t"><b>Instagram</b><small>@alfaestate_vs_partners</small></span></a></div>
+<h3 class="soc-h">Sledujte nás</h3>
+<a class="soc" href="https://www.instagram.com/alfaestate_vs_partners/" target="_blank" rel="noopener" aria-label="Instagram @alfaestate_vs_partners (ALFA ESTATE)"><span class="soc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg></span><span class="soc-t"><b>Instagram</b><small>@alfaestate_vs_partners</small></span></a></div>
 </div>
 <div class="legal"><span>© {datetime.date.today().year} {E(CO["name"])} · IČO {CO["ico"]} · DIČ {CO["dic"]} · Sídlo: {E(CO["seat"])}</span>
 <span><a href="/ochrana-osobnich-udaju/">Ochrana osobních údajů</a> · <a href="/cookies/">Cookies</a>{' · <a href="#" data-cookie-settings>Nastavení cookies</a>' if CONSENT_ON else ''} · <a href="{MAIN_SITE}" rel="noopener">alfaestate.cz</a></span></div>
@@ -267,6 +267,7 @@ def bust(html_):
     return re.sub(r'((?:src|href|poster)=")(/assets/[\w./-]+)(")', _ver, html_)
 
 def write(path, content):
+    content = re.sub(r'<!-- TODO[^>]*-->\n?', '', content)   # interní poznámky se do veřejného HTML nedostávají
     content = bust(content)
     p = OUT / path.strip("/") / "index.html" if path != "/" else OUT / "index.html"
     p.parent.mkdir(parents=True, exist_ok=True); p.write_text(content, encoding="utf-8")
@@ -359,22 +360,11 @@ VAL_ICON = {
 }
 TEAM = [
  dict(key="sona", name="Soňa Petříková", role="Certifikovaná realitní makléřka", img="/assets/team/sona.jpg", size=(506, 582), tel="+420603382392", tel_h="603 382 392",
-      quote="Každou nemovitost řeším srdcem, každého klienta s respektem.",
-      bio=["Jsem certifikovaná realitní makléřka s více než šestnáctiletou zkušeností na realitním trhu v Karlovarském kraji. Ke každému klientovi přistupuji individuálně, s maximální péčí, respektem a důrazem na osobní přístup.",
-           "Zakládám si na zkušenostech, spolehlivosti, diskrétnosti a schopnosti hledat řešení, která vedou k úspěšnému výsledku. Domluvím se také německy a anglicky, takže ráda pomohu i zahraničním klientům."],
-      stats=[("16+", "let praxe"), ("550+", "prodaných nemovitostí"), ("900+", "pronájmů")]),
+      bio=["V oboru je více než 16 let a pracuje na trhu v Karlovarském kraji. Podle údajů z webu kanceláře se podílela na prodeji více než 550 nemovitostí a na realizaci více než 900 pronájmů.",
+           "Domluví se německy a anglicky, takže pomůže i majitelům a nájemníkům ze zahraničí."]),   # TODO: doplnit od Soni zaměření, odkud je a jednu konkrétní zkušenost
  dict(key="vit", name="Vít Čirik", role="Realitní makléř a stavební specialista", img="/assets/team/vit.jpg", size=(512, 588), tel="+420776686776", tel_h="776 686 776",
-      quote="Reality jsou pro mě víc než obor, jsou mou skutečnou vášní.",
-      bio=["Každodenně sleduji realitní trh, vyhledávám výjimečné obchodní příležitosti a hledám řešení, která přinášejí klientům i naší společnosti skutečnou hodnotu.",
-           "Specializuji se na rekonstrukce, investice a výstavbu domů na klíč, které mám v rámci společnosti na starosti. Ke každému projektu přistupuji s důrazem na detail, kvalitu provedení a dlouhodobý smysl celé investice."],
-      stats=[("50+", "realizací staveb"), ("100 %", "na klíč"), ("16+", "let v oboru")]),
-]
-VALUES = [
- ("hands", "Důvěra", "Každý obchod vedeme s maximální odpovědností. Klient musí mít jistotu, že je v dobrých rukou."),
- ("shield", "Diskrétnost", "Citlivé informace chráníme s naprostou profesionalitou. Diskrétnost je pro nás samozřejmostí."),
- ("person", "Individuální přístup", "Každý klient je jedinečný. Přizpůsobujeme strategii přesně jeho situaci, potřebám a očekáváním."),
- ("star", "Profesionální servis", "Kompletní servis bez kompromisů, od prvního kontaktu přes právní servis až po úspěšné předání."),
- ("medal", "Zkušenosti", "16 let na realitním trhu Karlovarského kraje. Stovky úspěšných obchodů jsou naší nejlepší vizitkou."),
+      bio=["Specializuje se na rekonstrukce, investice a výstavbu rodinných domů na klíč. Má za sebou více než 50 realizací staveb a ve společnosti je má na starosti.",
+           "Každodenně sleduje realitní trh a hledá příležitosti, které přinášejí hodnotu klientům."]),   # TODO: doplnit od Víta zaměření a jednu konkrétní zkušenost
 ]
 STATS = [("16+", "let zkušeností"), ("550+", "prodaných nemovitostí"), ("900+", "realizovaných pronájmů"), ("1 200+", "spokojených klientů")]
 
@@ -399,69 +389,59 @@ def about_teaser():
 def about_page():
     path = "/o-nas/"
     stats = "".join(f'<div><b>{n}</b><span>{l}</span></div>' for n, l in STATS)
-    vals = "".join(f'<article class="val">{VAL_ICON[i]}<h3>{t}</h3><p>{d}</p></article>' for i, t, d in VALUES)
     people = ""
     for k, t in enumerate(TEAM):
         w, h = t["size"]
-        st = "".join(f'<div><b>{n}</b><span>{l}</span></div>' for n, l in t["stats"])
         bio = "".join(f"<p>{E(x)}</p>" for x in t["bio"])
         people += f"""<article class="person{' rev' if k % 2 else ''}" id="{t['key']}">
 <figure class="phframe"><img src="{t['img']}" alt="{E(t['name'])}, {E(t['role'].lower())}" width="{w}" height="{h}" loading="lazy"></figure>
-<div><span class="eyebrow">{E(t['role'])}</span><h3>{E(t['name'])}</h3>
-<blockquote>„{E(t['quote'])}“</blockquote>{bio}
-<div class="pstats">{st}</div>
+<div><span class="eyebrow">{E(t['role'])}</span><h3>{E(t['name'])}</h3>{bio}
 <p class="pcontact"><a href="tel:{t['tel']}">{t['tel_h']}</a> · <a href="mailto:{CO['email']}">{CO['email']}</a></p></div></article>"""
     body = f"""
 <section class="about-hero" id="kancelar"><div class="wrap split">
 <figure class="phframe wide"><img src="/assets/team/tym.jpg" alt="Soňa Petříková a Vít Čirik, realitní makléři ALFA ESTATE" width="776" height="446"></figure>
-<div><span class="eyebrow">O nás</span><h1>Realitní kancelář s osobním přístupem.</h1>
-<blockquote>„Reality nejsou jen obchod. Jsou to životní příběhy, nové začátky a zásadní rozhodnutí.“</blockquote>
-<p>Pronájmy Západ provozuje certifikovaná realitní kancelář ALFA ESTATE V&amp;S Partners, členové Realitní komory České republiky, s více než šestnáctiletou praxí v oboru. Za tu dobu jsme si vybudovali styl práce založený na důvěře, osobním přístupu a precizním vedení každého obchodu, od prvního kontaktu až po úspěšné předání nemovitosti.</p>
-<ul class="ticks">
-<li>{ICON['check']}<div><b>Certifikovaná kancelář, člen Realitní komory ČR</b></div></li>
-<li>{ICON['check']}<div><b>Individuální strategie a plný servis od A do Z</b></div></li>
-<li>{ICON['check']}<div><b>Právní servis včetně advokátní úschovy</b></div></li>
-<li>{ICON['check']}<div><b>Výstavba rodinných domů na klíč</b></div></li></ul>
+<div><span class="eyebrow">O nás</span><h1>Realitní kancelář z Karlových Varů</h1>
+<p>Pronájmy Západ provozuje ALFA ESTATE V&amp;S Partners. Kancelář máme v Rybářích a realitám se v Karlovarském kraji věnujeme více než 16 let. Jsme certifikovaná realitní kancelář a členové Realitní komory České republiky.</p>
+<!-- TODO: doplnit jednu skutečnou větu od Soni nebo Víta z praxe (např. nejčastější chyba majitelů), jen se souhlasem makléřů -->
+<h2 class="mini-h">Jak pracujeme</h2>
+<p>Cenu i rozsah služeb říkáme předem. Smlouvy a předávací protokoly připravujeme sami, k dispozici je i právní servis včetně advokátní úschovy.</p>
 <p><a href="{MAIN_SITE}" rel="noopener">Hlavní web ALFA ESTATE na alfaestate.cz →</a></p></div></div></section>
 
-<section class="dark statband" id="cisla"><div class="wrap"><div class="stats">{stats}</div></div></section>
-
-<section id="hodnoty"><div class="wrap">
-<div class="head"><div><span class="eyebrow">Proč právě my</span><h2>Na čem stavíme.</h2></div>
-<p>Spojení zkušeností, profesionality a spolehlivosti pro majitele, kteří očekávají víc než běžný realitní servis.</p></div>
-<div class="vals">{vals}</div></div></section>
+<section class="statband" id="cisla"><div class="wrap"><div class="stats">{stats}</div></div></section>
 
 <section class="alt" id="tym"><div class="wrap">
-<div class="head"><div><span class="eyebrow">Lidé za značkou</span><h2>Náš tým.</h2></div><p>Dva odborníci, jeden cíl: výsledek, který předčí vaše očekávání.</p></div>
+<div class="tl-head"><span class="eyebrow">Lidé</span><h2>Soňa a Vít</h2></div>
 {people}</div></section>
 
 <section class="dark ctaband" id="konzultace"><div class="wrap">
-<div><span class="eyebrow">Kontakt</span><h2>Domluvme si nezávaznou konzultaci.</h2>
-<p>Napište nám nebo zavolejte. Rádi si vyslechneme vaši situaci a navrhneme nejvhodnější řešení, bez závazků. Jsme vám k dispozici každý pracovní den od 9:00 do 17:00.</p></div>
-<div class="cta"><a class="btn" href="/#formular">Napsat nám →</a><a class="btn ghost" href="tel:{CO['phones'][0][1]}">{CO['phones'][0][0]}</a></div></div></section>"""
+<div><span class="eyebrow">Kontakt</span><h2>Zavolejte nebo napište</h2>
+<p>Řekněte nám, jakou nemovitost chcete pronajmout. Ozveme se v pracovní dny mezi 9 a 17 hodinou.</p></div>
+<div class="cta"><a class="btn" href="/#formular">Vložit nemovitost</a><a class="btn ghost" href="tel:{CO['phones'][0][1]}">{CO['phones'][0][0]}</a></div></div></section>"""
     persons = [{"@type": "Person", "@id": f"{DOMAIN}/o-nas/#{t['key']}", "name": t["name"], "jobTitle": t["role"], "telephone": t["tel"], "image": DOMAIN + t["img"], "worksFor": {"@id": DOMAIN + "/#org"}, "url": url(path) + "#" + t["key"]} for t in TEAM]
-    graph = [ORG, *persons, {"@type": "AboutPage", "@id": url(path) + "#webpage", "url": url(path), "name": "O nás – ALFA ESTATE, provozovatel Pronájmů Západ", "inLanguage": "cs", "about": {"@id": DOMAIN + "/#org"}, "isPartOf": {"@id": DOMAIN + "/#website"}}]
-    write(path, page(path, "O nás: realitní kancelář ALFA ESTATE | Pronájmy Západ",
-        "Realitní kancelář s osobním přístupem a více než 16 lety praxe v Karlovarském kraji. Soňa Petříková a Vít Čirik, certifikovaní makléři ALFA ESTATE.", body, graph))
+    graph = [ORG, *persons, {"@type": "AboutPage", "@id": url(path) + "#webpage", "url": url(path), "name": "O nás: ALFA ESTATE, provozovatel Pronájmů Západ", "inLanguage": "cs", "about": {"@id": DOMAIN + "/#org"}, "isPartOf": {"@id": DOMAIN + "/#website"}},
+             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pronájmy Západ", "item": DOMAIN + "/"}, {"@type": "ListItem", "position": 2, "name": "O nás", "item": url(path)}]}]
+    write(path, page(path, "O nás: realitní kancelář z Karlových Varů | Pronájmy Západ",
+        "Pronájmy Západ provozuje realitní kancelář ALFA ESTATE z Karlových Varů. Makléři Soňa Petříková a Vít Čirik, více než 16 let praxe v Karlovarském kraji.", body, graph))
 
 # ---------- MĚSTA ----------
 def place_pages():
     for s, p in PLACES.items():
         path = f"/pronajem-{s}/"
-        others = "".join(f'<a class="place" href="/pronajem-{o}/"><b>{E(q["name"])}</b><span>{E(q["sub"])}</span></a>' for o, q in PLACES.items() if o != s)
-        faq = FAQ[:3] + p["faq"]
+        others = "".join(f'<a class="place" href="/pronajem-{o}/"><b>{E(q["name"])}</b></a>' for o, q in PLACES.items() if o != s)
+        faq = [FAQ[0], FAQ[1]] + p["faq"]
         body = f'''
 <section class="hero dark" style="padding:64px 0 72px">{SKYLINE}<div class="wrap">
 <p class="crumbs"><a href="/">Pronájmy Západ</a> › Pronájem {E(p["name"])}</p>
 <h1 style="font-size:clamp(2rem,4.4vw,3.2rem);max-width:20ch">Pronájem nemovitosti {E(p["loc"])}</h1>
 <p class="lead">{E(p["intro"])}</p>
-<div class="cta"><a class="btn" href="#formular">Chci nabídnout nemovitost →</a><a class="btn ghost" href="tel:+420603382392">Zavolat 603 382 392</a></div></div></section>
-<section><div class="wrap"><div class="prose"><h2>Jak vám pomůžeme {E(p["loc"])}</h2>
-{"".join(f"<p>{E(x)}</p>" for x in p["body"])}
-<ul class="ticks">{"".join(f'<li>{ICON[i]}<div><b>{t}</b></div></li>' for i,t in [("pen","Zveřejnění nabídky zdarma"),("image","Fotografie a poutavý text"),("chat","Prohlídky a komunikace se zájemci"),("home","Nájemní smlouva a předání")])}</ul>
-<p class="note">Zveřejnění je pro majitele zdarma. Doplňkové služby se sjednávají předem. Zavolejte na <a href="tel:+420603382392">603 382 392</a> nebo vyplňte formulář níže.</p></div></div></section>
+<div class="cta"><a class="btn" href="/#formular">Vložit nemovitost</a><a class="btn ghost" href="tel:+420603382392">Zavolat 603 382 392</a></div></div></section>
+<section><div class="wrap"><div class="prose"><h2>Pronájem {E(p["loc"])}</h2>
+{"".join(f"<p>{E(x)}</p>" for x in p["body"][:1])}
+<!-- TODO: doplnit od makléřů kdo tu typicky hledá, orientační nájmy podle dispozice a místní zvláštnosti (nevymýšlet) -->
+</div></div></section>
 {city_block(p["name"])}
-<section class="formsec" id="formular"><div class="wrap fgrid"><div><span class="eyebrow">Formulář</span><h2>Vložte pronájem {E(p["loc"])}.</h2><p style="color:var(--muted)">Vyplňte základní údaje a ozveme se vám.</p></div>{form_html("p", p)}</div></section>
+<section class="citycta"><div class="wrap"><div><h2>Máte byt nebo dům {E(p["loc"])}?</h2><p>Zveřejnění nabídky je zdarma, ostatní služby si domluvíme předem. Ozveme se v pracovní dny mezi 9 a 17 hodinou.</p></div>
+<div class="cta"><a class="btn" href="/#formular">Vložit nemovitost</a><a class="btn ghost-dark" href="tel:+420603382392">Zavolat 603 382 392</a></div></div></section>
 <section class="alt"><div class="wrap"><h2>Časté dotazy</h2><div class="prose" style="max-width:820px">{faq_html(faq)}</div></div></section>
 <section><div class="wrap"><h2>Další lokality</h2><div class="places more">{others}</div></div></section>'''
         area = {"@type": "City", "name": p["name"]}

@@ -140,8 +140,8 @@ details p{padding:0 22px 20px;margin:0;color:var(--muted)}
 /* footer */
 .ftr{background:var(--navy);color:#c3cad6;padding:64px 0 28px;font-size:.93rem}
 .ftr .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:36px}
-.ftr h4{font:600 .75rem var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#fff;margin:0 0 18px;padding-bottom:12px;position:relative}
-.ftr h4::after{content:"";position:absolute;left:0;bottom:0;width:36px;height:2px;background:var(--gold)}
+.ftr h3{font:600 .75rem var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#fff;margin:0 0 18px;padding-bottom:12px;position:relative}
+.ftr h3::after{content:"";position:absolute;left:0;bottom:0;width:36px;height:2px;background:var(--gold)}
 .ftr a{color:#c3cad6;text-decoration:none}
 .ftr a:hover{color:var(--gold-l)}
 .ftr ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
@@ -392,3 +392,24 @@ summary{display:flex}
 .form .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .btn.ghost-dark{background:transparent;color:var(--navy);border:1px solid var(--line)}
 .btn.ghost-dark:hover{background:var(--cream);color:var(--navy)}
+
+.about-hero .mini-h{font:500 1.35rem var(--serif);margin:22px 0 6px}
+.statband{background:var(--cream);padding:34px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.statband .stats b{color:var(--navy)}
+.statband .stats span{color:var(--gold-d)}
+.statband .stats div{border-left-color:var(--line)}
+.person p{max-width:58ch}
+.person h3{margin-top:0}
+
+.citycta{background:var(--cream);padding:48px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.citycta .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.citycta h2{margin:0 0 8px}.citycta p{margin:0;color:var(--muted);max-width:52ch}
+.citycta .cta{margin:0}
+/* klikací plochy ≥ 44 px */
+.topbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.topbar{padding-top:0;padding-bottom:0}
+.brand{min-height:44px}
+.mini .mtel,.pcontact a{display:inline-flex;align-items:center;min-height:44px}
+.btn.sm{min-height:44px}
+.ftr li a,.legal a{min-width:44px}
+.about-hero p>a{display:inline-flex;align-items:center;min-height:44px}
