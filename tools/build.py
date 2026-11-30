@@ -26,6 +26,11 @@ TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")   # veřejný klí
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")             # jen pro administraci podkladů (/admin/)
 SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")                # veřejný klíč, data chrání pravidla v databázi
 MAIN_SITE = "https://alfaestate.cz"
+ODHAD_URL = "https://www.odhadnemovitostialfa.cz/"
+# Testovací kopie se nesmí indexovat. Při spuštění na ostré doméně nastavit ve Vercelu SITE_INDEXABLE=1 a znovu nasadit.
+INDEXABLE = os.environ.get("SITE_INDEXABLE", "").strip() == "1"
+ROBOTS_INDEX = "index,follow,max-image-preview:large,max-snippet:-1"
+ROBOTS = ROBOTS_INDEX if INDEXABLE else "noindex,nofollow"
 TODAY = datetime.date.today().isoformat()
 
 CO = dict(
@@ -55,6 +60,8 @@ SKYLINE = '''<svg class="sky" viewBox="0 0 800 260" fill="currentColor" aria-hid
 FAQ = [
  ("Je zveřejnění inzerátu na portálu opravdu zdarma?",
   "Ano. Vložení a zveřejnění inzerátu je pro majitele zdarma. Doplňkové služby, například profesionální fotografie, zajištění prohlídek nebo příprava nájemní smlouvy, se sjednávají předem a jen podle toho, co skutečně potřebujete."),
+ ("Kolik to stojí?",
+  "Zveřejnění nabídky je zdarma. Fotografie, prohlídky nebo nájemní smlouvu si můžete přidat a cenu vám řekneme předem, než se do čehokoli pustíme."),  # TODO: doplnit konkrétní ceny nebo provizi, až je klientka sdělí
  ("Musím využít kompletní služby realitní kanceláře?",
   "Ne. Můžete začít pouhým zveřejněním nabídky a ostatní služby si přidat později. Rozsah spolupráce určujete vy."),
  ("Zajistíte také fotografie a text inzerátu?",
@@ -66,48 +73,48 @@ FAQ = [
  ("Pomůžete mi s nájemní smlouvou?",
   "Ano, pomůžeme s přípravou nájemní smlouvy včetně předávacího protokolu. Smlouvu sestavujeme tak, aby odpovídala platné legislativě a vaší konkrétní situaci."),
  ("Jak vysokou jistotu (kauci) mohu po nájemníkovi chtít?",
-  "Podle občanského zákoníku může jistota činit nejvýše trojnásobek měsíčního nájemného (bez plateb za služby). Jak ji správně ošetřit ve smlouvě, vám poradíme."),
+  "Podle § 2254 občanského zákoníku může jistota činit nejvýše trojnásobek měsíčního nájemného (bez plateb za služby). Jak ji správně ošetřit ve smlouvě, vám poradíme."),
  ("Jak rychle se ozvete po odeslání formuláře?",
   "Standardně se ozýváme v pracovní dny v době 9:00–17:00. Pokud je vaše věc naléhavá, zavolejte nám přímo na 603 382 392."),
 ]
 
 PLACES = {
- "karlovy-vary": dict(name="Karlovy Vary", loc="v Karlových Varech", sub="Sídlo naší kanceláře",
+ "karlovy-vary": dict(name="Karlovy Vary", loc="v Karlových Varech", sub="Kancelář máme v Rybářích. Čtvrti jako Drahovice, Tuhnice nebo Stará Role známe z praxe.",
    title="Pronájem bytu a domu v Karlových Varech pro majitele",
    desc="Pronajímáte byt nebo dům v Karlových Varech? Zveřejnění nabídky zdarma, pomoc s fotkami, prohlídkami i nájemní smlouvou. Místní realitní kancelář ALFA ESTATE.",
    intro="Karlovy Vary jsou naší domovskou adresou. Kancelář máme v Rybářích a trh v okolí známe z každodenní praxe. Pomůžeme vám nastavit nájemné, připravit nabídku a najít vhodného nájemníka.",
    body=["Poptávka v lázeňském městě má svá specifika: různé čtvrti (Rybáře, Drahovice, Tuhnice, Doubí, Dvory, Stará Role a další) oslovují odlišné zájemce a podle toho je třeba nemovitost prezentovat. Hned na začátku s vámi proto probereme, komu je váš byt nebo dům nejvíc určen.",
          "Zveřejnění nabídky na portálu je zdarma. Fotografie, prohlídky, komunikaci se zájemci i nájemní smlouvu zajistíme podle domluvy."],
    faq=[("Kde sídlíte v Karlových Varech?", "Naše provozovna je na adrese Majakovského 707/29, 360 05 Karlovy Vary – Rybáře. Po telefonické domluvě se rádi sejdeme osobně.")]),
- "chodov": dict(name="Chodov", loc="v Chodově", sub="Hned vedle Karlových Varů",
+ "chodov": dict(name="Chodov", loc="v Chodově", sub="Mezi Karlovými Vary a Sokolovem.",
    title="Pronájem bytu a domu v Chodově pro majitele",
    desc="Pronajímáte byt nebo dům v Chodově u Karlových Varů? Nabídku zveřejníme zdarma a pomůžeme s fotografiemi, prohlídkami i nájemní smlouvou. ALFA ESTATE.",
    intro="Chodov leží hned vedle Karlových Varů a pro mnoho nájemníků je přirozenou volbou, když chtějí bydlet blízko velkého města. Pomůžeme vám nabídku nastavit tak, aby oslovila ty správné zájemce.",
    body=["Než nabídku zveřejníme, probereme s vámi, komu je váš byt nebo dům nejvíc určen, a podle toho zvolíme text, fotografie i nájemné.",
          "Zveřejnění nabídky je zdarma. Fotografie, prohlídky, komunikaci se zájemci i nájemní smlouvu zajistíme podle domluvy."],
    faq=[("Pronajímáte i nemovitosti mimo Karlovy Vary?", "Ano, působíme v celém Karlovarském kraji, včetně Chodova. Na prohlídku nemovitosti za vámi přijedeme.")]),
- "cheb": dict(name="Cheb", loc="v Chebu", sub="Západ kraje u hranic",
+ "cheb": dict(name="Cheb", loc="v Chebu", sub="Město u hranice s Německem.",
    title="Pronájem bytu a domu v Chebu pro majitele",
    desc="Pronajímáte nemovitost v Chebu? Zveřejníme vaši nabídku zdarma a pomůžeme s prohlídkami, texty, fotografiemi i nájemní smlouvou. ALFA ESTATE, Karlovarský kraj.",
    intro="Cheb leží na západním okraji kraje, blízko hranice s Německem. Pomůžeme vám s pronájmem bytu nebo domu tak, abyste se mohli věnovat svým věcem a nabídka za vás pracovala.",
    body=["Každá lokalita má jiné zájemce. Při přípravě inzerátu proto spolu probereme, komu je nemovitost určena, a podle toho zvolíme text, fotografie i nastavení nájemného.",
          "Zveřejnění nabídky je zdarma. Doplňkové služby (fotografie, prohlídky, smlouva) sjednáváme předem a podle vašich potřeb."],
    faq=[("Působíte i mimo Karlovy Vary?", "Ano, pronájmy zajišťujeme v celém Karlovarském kraji, včetně Chebu. Na prohlídku nemovitosti za vámi přijedeme.")]),
- "sokolov": dict(name="Sokolov", loc="v Sokolově", sub="Průmyslové centrum kraje",
+ "sokolov": dict(name="Sokolov", loc="v Sokolově", sub="Mezi Karlovými Vary a Chebem.",
    title="Pronájem bytu a domu v Sokolově pro majitele",
    desc="Pronajímáte byt nebo dům v Sokolově? Nabídku zveřejníme zdarma, pomůžeme s prohlídkami, fotografiemi i nájemní smlouvou. ALFA ESTATE, Karlovarský kraj.",
    intro="Sokolov je jedním z největších měst kraje a často se tu pronajímá nemovitost zaměstnancům z okolních firem i místním rodinám. Pomůžeme vám najít nájemníka, který odpovídá vašim představám.",
    body=["Při přípravě nabídky společně určíme, komu je byt nebo dům nejvíc určen, a podle toho nastavíme prezentaci i cenu. Realistické nájemné je základ rychlé a bezproblémové spolupráce.",
          "Zveřejnění nabídky je zdarma. Prohlídky, komunikaci se zájemci i smlouvu můžeme převzít, pokud si to přejete."],
    faq=[("Přijedete se na nemovitost podívat osobně?", "Ano. Nemovitost si prohlédneme, nafotíme a společně doladíme, jak ji nabídnout.")]),
- "marianske-lazne": dict(name="Mariánské Lázně", loc="v Mariánských Lázních", sub="Lázeňské město",
+ "marianske-lazne": dict(name="Mariánské Lázně", loc="v Mariánských Lázních", sub="Lázeňské město na západě kraje.",
    title="Pronájem bytu a domu v Mariánských Lázních",
    desc="Pronajímáte nemovitost v Mariánských Lázních? Zveřejnění zdarma, pomoc s fotkami, prohlídkami a nájemní smlouvou. Regionální portál ALFA ESTATE.",
    intro="Mariánské Lázně mají specifický trh: lázeňský charakter města přitahuje různé typy nájemníků. Pomůžeme vám nabídku nastavit tak, aby oslovila ty správné.",
    body=["Než nabídku zveřejníme, probereme s vámi, zda je pro vaši nemovitost nejvhodnější dlouhodobý pronájem, a nastavíme podmínky tak, aby vám vyhovovaly.",
          "Zveřejnění nabídky je zdarma. Fotografie, prohlídky i nájemní smlouvu zajistíme podle domluvy."],
    faq=[("Zajišťujete i krátkodobé pronájmy?", "Zaměřujeme se především na dlouhodobý pronájem bydlení. Pokud uvažujete o jiném řešení, napište nám a probereme možnosti individuálně.")]),
- "ostrov": dict(name="Ostrov", loc="v Ostrově", sub="Blízko Karlových Varů",
+ "ostrov": dict(name="Ostrov", loc="v Ostrově", sub="Nedaleko Karlových Varů.",
    title="Pronájem bytu a domu v Ostrově pro majitele",
    desc="Pronajímáte byt nebo dům v Ostrově u Karlových Varů? Nabídku zveřejníme zdarma a pomůžeme s prohlídkami i nájemní smlouvou. ALFA ESTATE.",
    intro="Ostrov leží nedaleko Karlových Varů a pro mnoho nájemníků je vyhledávanou alternativou k bydlení přímo ve velkém městě. Pomůžeme vám dobře nabídku zacílit.",
@@ -118,8 +125,11 @@ PLACES = {
 
 def url(path): return DOMAIN + path
 
+LAW_2254 = "https://www.zakonyprolidi.cz/cs/2012-89#p2254"
 def faq_html(items):
-    return "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in items)
+    def ans(a):
+        return E(a).replace("§ 2254 občanského zákoníku", f'<a href="{LAW_2254}" target="_blank" rel="noopener">§ 2254 občanského zákoníku</a>')
+    return "".join(f"<details><summary>{E(q)}</summary><p>{ans(a)}</p></details>" for q, a in items)
 
 def form_html(idp="f", place=None):
     opts = lambda xs: "".join(f'<option>{E(x)}</option>' for x in xs)
@@ -150,7 +160,7 @@ def form_html(idp="f", place=None):
 
 def header(active=""):
     return f'''<a class="skip" href="#obsah">Přeskočit na obsah</a>
-<div class="topbar">Zajímá vás jen odhad ceny nemovitosti? <a href="https://www.odhadnemovitostialfa.cz/" target="_blank" rel="noopener">Zjistěte ho zde →</a></div>
+<div class="topbar">Zajímá vás jen odhad ceny nemovitosti? <a href="{ODHAD_URL}" target="_blank" rel="noopener">Zjistěte ho zde →</a></div>
 <header class="hdr"><div class="wrap">
 <a class="brand" href="/" aria-label="Pronájmy Západ – úvodní strana">{ROOF}<span><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
 <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -172,7 +182,8 @@ def footer():
 <li><a href="mailto:{CO["email"]}">{CO["email"]}</a></li><li>IČO: {CO["ico"]}<br>DIČ: {CO["dic"]}</li></ul></div>
 <div><h4>Otevírací doba</h4><ul><li>Po – Pá: 9:00 – 17:00</li><li>Sobota: dle dohody</li><li>Neděle: zavřeno</li>
 <li><a class="btn sm" href="/#formular" style="color:var(--navy);margin-top:8px">Nabídnout nemovitost</a></li>
-<li><a href="{MAIN_SITE}" rel="noopener">Hlavní web ALFA ESTATE →</a></li></ul>
+<li><a href="{MAIN_SITE}" rel="noopener">Hlavní web ALFA ESTATE →</a></li>
+<li><a href="{ODHAD_URL}" target="_blank" rel="noopener">Potřebujete odhad ceny? → odhadnemovitostialfa.cz</a></li></ul>
 <h4 class="soc-h">Sledujte nás</h4>
 <a class="soc" href="https://www.instagram.com/alfaestate_vs_partners/" target="_blank" rel="noopener" aria-label="ALFA ESTATE na Instagramu, @alfaestate_vs_partners"><span class="soc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg></span><span class="soc-t"><b>Instagram</b><small>@alfaestate_vs_partners</small></span></a></div>
 </div>
@@ -221,7 +232,7 @@ def page(path, title, desc, body, graph, og_title=None):
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{url(path)}">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="robots" content="{ROBOTS}">
 <meta name="theme-color" content="#0f1a2a">{verify}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
@@ -253,63 +264,65 @@ def write(path, content):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_text(content, encoding="utf-8")
 
 # ---------- HOMEPAGE ----------
+def place_img(slug):
+    f = STATIC / "assets" / "places" / f"{slug}.jpg"
+    return f"/assets/places/{slug}.jpg" if f.is_file() else ""
+
+def place_tiles():
+    out = ""
+    for i, (sl, p) in enumerate(PLACES.items()):
+        img = place_img(sl)
+        st = f' style="--img:url({img})"' if img else ""
+        cls = "ptile big" if i == 0 else "ptile"
+        out += f'<a class="{cls} t{i}{" hasimg" if img else ""}" href="/pronajem-{sl}/"{st}><span class="pt-in"><b>{E(p["name"])}</b><small>{E(p["sub"])}</small></span></a>'
+    return out
+
 def home():
-    ticks = [("home","Realistické nastavení nájemného","Díky znalosti místního trhu."),
-             ("image","Kvalitní fotografie a poutavé texty","Vaše nabídka lépe vynikne."),
-             ("chat","Komunikace se zájemci a prohlídky","Ušetříme vám čas a vyřídíme telefonáty."),
-             ("pen","Pomoc s nájemní smlouvou","Využijte naše odborné zázemí."),
-             ("user","Osobní odborník po celou dobu spolupráce","Známé prostředí, férové a lidské jednání.")]
-    tk = "".join(f'<li>{ICON[i]}<div><b>{t}</b><span>{d}</span></div></li>' for i,t,d in ticks)
-    places = "".join(f'<a class="place" href="/pronajem-{s}/"><b>{E(p["name"])}</b><span>{E(p["sub"])}</span></a>' for s,p in PLACES.items())
+    # TODO (klientka): potvrdit čísla v řadě důkazů (16+ let, 900+ pronájmů) a rok vzniku kanceláře; texty jsou z jejích webových stránek
     body = f'''
-<section class="hero hero-video dark" aria-labelledby="h1"><video class="hero-bg" autoplay muted loop playsinline preload="auto" poster="/assets/video/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/assets/video/hero.webm" type="video/webm"><source src="/assets/video/hero.mp4" type="video/mp4"></video><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
-<span class="eyebrow">Regionální portál pronájmů · Karlovarský kraj</span>
-<h1 id="h1">Váš byt si zaslouží <em>správného nájemníka.</em></h1>
-<p class="lead">Pronajímáte byt nebo dům v Karlovarském kraji? Zveřejněte u nás svou nabídku bez poplatku. S přípravou inzerátu, prohlídkami i nájemní smlouvou vám můžeme pomoci.</p>
-<div class="cta"><a class="btn" href="#formular">Chci nabídnout nemovitost →</a><a class="btn ghost" href="#jak-to-funguje">Jak spolupráce probíhá</a></div>
+<section class="hero hero-video dark" aria-labelledby="h1"><video class="hero-bg" muted loop playsinline preload="none" poster="/assets/video/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture data-webm="/assets/video/hero.webm" data-mp4="/assets/video/hero.mp4"></video><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
+<span class="eyebrow">Pronájmy Západ · ALFA ESTATE, Karlovy Vary</span>
+<h1 id="h1">Pronajměte byt nebo dům v Karlovarském kraji. <em>Zbytek vyřídíme my.</em></h1>
+<p class="lead">Zveřejnění nabídky je zdarma. Fotky, prohlídky a nájemní smlouvu si přidáte, když je budete chtít, a cenu vám řekneme předem.</p>
+<div class="cta"><a class="btn" href="#formular">Vložit nemovitost</a><a class="btn ghost" href="tel:+420603382392">Zavolat Soně: 603 382 392</a></div>
 </div></section>
-<div class="trust"><div class="wrap"><ul>
-<li>{ICON["check"]}Inzerce pro majitele zdarma</li><li>{ICON["check"]}Osobní přístup v celém kraji</li><li>{ICON["check"]}Odborné zázemí ALFA ESTATE</li></ul></div></div>
+<div class="proof"><div class="wrap"><dl>
+<div><dt>16+ let</dt><dd>praxe v Karlovarském kraji</dd></div>
+<div><dt>900+</dt><dd>realizovaných pronájmů</dd></div>
+<div><dt>RK ČR</dt><dd>člen Realitní komory České republiky</dd></div></dl></div></div>
 
-<section id="pro-majitele"><div class="wrap">
-<div class="head"><div><span class="eyebrow">Pro majitele nemovitostí</span><h2>Pronajímejte jednodušeji. Se zkušeným partnerem.</h2></div>
-<p>Pomůžeme vám s přípravou inzerátu, odpovíme na telefonáty zájemců, zajistíme prohlídky a v případě potřeby i nájemní smlouvu. Vy se můžete soustředit na to podstatné.</p></div>
-<div class="grid3">
-<article class="card">{ICON["doc"]}<div class="n">01</div><h3>Zveřejnění nabídky</h3><p>Vložte základní informace o své nemovitosti. Inzerci zveřejníme zdarma.</p></article>
-<article class="card">{ICON["cam"]}<div class="n">02</div><h3>Profesionální prezentace</h3><p>Připravíme poutavé fotografie a text, který osloví vhodné zájemce.</p></article>
-<article class="card">{ICON["key"]}<div class="n">03</div><h3>Servis až do předání</h3><p>Postaráme se o komunikaci se zájemci, prohlídky a na přání i o nájemní smlouvu.</p></article>
-</div></div></section>
+<section id="pro-majitele" class="owners"><div class="wrap owners-grid">
+<figure class="ofig"><img src="/assets/video/hero-poster.jpg" alt="Rodinný dům s osvětleným vstupem a zahradou" width="1280" height="720" loading="lazy"></figure>
+<div><span class="eyebrow">Pro majitele</span><h2>Co za vás uděláme</h2>
+<p class="intro">Vy řeknete, jaký byt máte a od kdy je volný. My z toho uděláme inzerát, který si lidé přečtou, a vyřídíme to, co vám zabírá nejvíc času.</p>
+<ul class="rules">
+<li><b>Inzerát.</b> Zveřejníme ho zdarma, stačí vyplnit formulář.</li>
+<li><b>Nájemné.</b> Pomůžeme určit částku podle toho, za kolik se podobné byty ve vaší čtvrti opravdu pronajímají.</li>
+<li><b>Fotky a popis.</b> Nafotíme byt a napíšeme text, který neslibuje víc, než byt nabízí.</li>
+<li><b>Zájemci.</b> Telefonáty a prohlídky vyřídíme my.</li>
+<li><b>Smlouva.</b> Připravíme nájemní smlouvu a předávací protokol.</li></ul>
+<!-- TODO: doplnit od kolika Kč, případně provizi, až klientka sdělí cenovou politiku -->
+<p class="fine">Zdarma je zveřejnění. Všechno ostatní si domluvíme předem, i s cenou.</p>
+<a class="btn" href="#formular">Vložit nemovitost</a></div></div></section>
 
-<section class="alt" id="jak-to-funguje"><div class="wrap split">
-<div><span class="eyebrow">Jak to funguje</span><h2>Od první zprávy k novému nájemníkovi.</h2>
-<p style="color:var(--muted)">Jednoduchý proces, při kterém vás provedeme krok za krokem. Vše přizpůsobíme vašim potřebám.</p>
-<a class="btn" href="#formular">Přidat svou nemovitost →</a></div>
-<ol class="steps">
-<li><div><b>Vyplníte krátký formulář</b><span>Stačí pár základních informací o nemovitosti.</span></div></li>
-<li><div><b>Ozveme se a doladíme detaily</b><span>Probereme s vámi možnosti a zodpovíme dotazy.</span></div></li>
-<li><div><b>Připravíme a zveřejníme nabídku</b><span>Postaráme se o text, fotografie a prezentaci.</span></div></li>
-<li><div><b>Podle dohody zajistíme další servis</b><span>Například komunikaci se zájemci, prohlídky či nájemní smlouvu.</span></div></li>
-</ol></div></section>
-
-<section><div class="wrap split">
-<div><span class="eyebrow">Co získáte</span><h2>Více než jen místo pro inzerát.</h2><ul class="ticks">{tk}</ul>
-<p class="note"><b>Transparentně:</b> vložení a zveřejnění inzerátu je pro majitele zdarma. Doplňkové služby (např. fotografie, prohlídky, nájemní smlouva) se sjednávají předem podle vašich potřeb.</p></div>
-<div class="panel"><div class="rule"></div><h2>Známe místní trh. A záleží nám na každé nabídce.</h2>
-<p>Pronájmy Západ provozuje realitní kancelář <a href="{MAIN_SITE}" rel="noopener"><b>ALFA ESTATE</b></a>, která dlouhodobě působí v Karlovarském kraji. Spojujeme znalost regionu, profesionální přístup a osobní péči o každou nemovitost.</p>
-<div class="facts"><div><b>16+ let</b>na realitním trhu Karlovarského kraje</div><div><b>Certifikovaná</b>realitní kancelář</div><div><b>Člen RK ČR</b>Realitní komory České republiky</div></div>
-<p><a href="/o-nas/">Více o nás →</a> · <a href="{MAIN_SITE}" rel="noopener">alfaestate.cz</a></p></div>
-</div></section>
+<section class="alt" id="jak-to-funguje"><div class="wrap"><div class="tl-head"><span class="eyebrow">Jak to probíhá</span><h2>Čtyři kroky. Většinu práce uděláme my.</h2></div>
+<ol class="timeline">
+<li><span class="who">Vy</span><b>Vyplníte formulář</b><p>Pár údajů o nemovitosti, vyjde to na pár minut.</p></li>
+<li><span class="who">My</span><b>Zavoláme vám</b><p>Ozveme se v pracovní dny mezi 9 a 17 hodinou. Probereme detaily, nájem a s čím chcete pomoct.</p></li>
+<li><span class="who">My</span><b>Připravíme a zveřejníme inzerát</b><p>Fotky, text a zveřejnění.</p></li>
+<li><span class="who">Spolu</span><b>Hledáme nájemníka</b><p>Voláme se zájemci, ukazujeme byt a ke smlouvě vás dovedeme, podle toho, co si domluvíme.</p></li></ol>
+<p class="tl-cta"><a class="btn" href="#formular">Vložit nemovitost</a></p></div></section>
 
 {about_teaser()}
 {latest_block()}
 {realized_block()}
-<section class="alt" id="lokality"><div class="wrap">
-<div class="head"><div><span class="eyebrow">Lokality</span><h2>Pronájmy v celém Karlovarském kraji.</h2></div><p>Vyberte město a zjistěte, jak vám pomůžeme s pronájmem právě tam.</p></div>
-<div class="places">{places}</div></div></section>
+<section id="lokality" class="places-sec"><div class="wrap">
+<div class="head"><div><span class="eyebrow">Lokality</span><h2>Kde pronajímáme</h2></div><p>Působíme v celém Karlovarském kraji. Nejlépe známe Karlovy Vary, tam máme kancelář.</p></div>
+<div class="ptiles">{place_tiles()}</div></div></section>
 
 <section class="formsec" id="formular"><div class="wrap fgrid">
-<div><span class="eyebrow">Kontakt a formulář</span><h2>Vložte svůj pronájem zdarma.</h2>
-<p style="color:var(--muted)">Vyplňte formulář a my se vám brzy ozveme. Rádi s vámi vše probereme osobně.</p>
+<div><span class="eyebrow">Formulář</span><h2>Vložte nemovitost</h2>
+<p style="color:var(--muted)">Stačí pár údajů. Ostatní doladíme po telefonu.</p>
 <ul class="contact-lines">
 {"".join(f'<li><a href="tel:{t}">{n}</a><small>{w}</small></li>' for n,t,w in CO["phones"])}
 <li><a href="mailto:{CO["email"]}">{CO["email"]}</a></li>
@@ -361,16 +374,19 @@ def team_cards_mini():
     out = ""
     for t in TEAM:
         w, h = t["size"]
-        out += (f'<a class="mini" href="/o-nas/#{t["key"]}"><img src="{t["img"]}" alt="{E(t["name"])}, {E(t["role"].lower())}" width="{w}" height="{h}" loading="lazy">'
-                f'<span><b>{E(t["name"])}</b><small>{E(t["role"])}</small></span></a>')
+        out += (f'<div class="mini"><a href="/o-nas/#{t["key"]}"><img src="{t["img"]}" alt="{E(t["name"])}, {E(t["role"].lower())}" width="{w}" height="{h}" loading="lazy"></a>'
+                f'<b>{E(t["name"])}</b><small>{E(t["role"])}</small><a class="mtel" href="tel:{t["tel"]}">{t["tel_h"]}</a></div>')
     return out
 
 def about_teaser():
-    return f"""<section class="alt" id="tym"><div class="wrap split">
-<div><span class="eyebrow">Kdo se o vás postará</span><h2>Dva makléři, jedno místo kontaktu.</h2>
-<p style="color:var(--muted)">O pronájmy v Karlovarském kraji se starají Soňa Petříková a Vít Čirik z realitní kanceláře ALFA ESTATE. Přes 16 let zkušeností, osobní přístup a diskrétnost.</p>
-<a class="btn" href="/o-nas/">Více o nás →</a></div>
-<div class="minis">{team_cards_mini()}</div></div></section>"""
+    return f"""<section id="tym"><div class="wrap split">
+<div><span class="eyebrow">Lidé</span><h2>Soňa a Vít</h2>
+<p style="color:var(--muted)">Soňa Petříková se věnuje pronájmům a prodeji nemovitostí, domluví se německy a anglicky. Vít Čirik má na starosti rekonstrukce, investice a výstavbu domů na klíč. Se zájmem o pronájem se můžete obrátit na kteréhokoli z nich.</p>
+<!-- TODO: doplnit od makléřů zaměření a jednu skutečnou zkušenost; doplnit nestudiovou fotku (kancelář, při prohlídce) -->
+<a class="btn" href="/o-nas/">Více o nás</a></div>
+<div class="minis">{team_cards_mini()}</div></div></section>
+
+"""
 
 def about_page():
     path = "/o-nas/"
@@ -452,17 +468,17 @@ def privacy():
     path = "/ochrana-osobnich-udaju/"
     graph = [ORG, {"@type": "WebPage", "@id": url(path) + "#webpage", "url": url(path), "name": "Ochrana osobních údajů", "inLanguage": "cs"}]
     html_ = page(path, "Ochrana osobních údajů | Pronájmy Západ", "Informace o zpracování osobních údajů na webu Pronájmy Západ.", legal.privacy_html(CO, E), graph)
-    write(path, html_.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"'))
+    write(path, html_.replace('content="' + ROBOTS + '"', 'content="noindex,follow"'))
 
 def cookies_page():
     path = "/cookies/"
     graph = [ORG, {"@type": "WebPage", "@id": url(path) + "#webpage", "url": url(path), "name": "Zásady používání cookies", "inLanguage": "cs"}]
     html_ = page(path, "Zásady používání cookies | Pronájmy Západ", "Jaké cookies používá web Pronájmy Západ a jak je spravovat.", legal.cookies_html(CO, E, CONSENT_ON, GA_ID), graph)
-    write(path, html_.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"'))
+    write(path, html_.replace('content="' + ROBOTS + '"', 'content="noindex,follow"'))
 
 def not_found():
-    body = '<section><div class="wrap"><div class="prose"><h1>Stránka nenalezena</h1><p>Tuhle adresu neznáme. Vraťte se na <a href="/">úvodní stranu</a> nebo nám zavolejte na <a href="tel:+420603382392">603 382 392</a>.</p></div></div></section>'
-    h = page("/404.html", "Stránka nenalezena | Pronájmy Západ", "Stránka nenalezena.", body, [ORG]).replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex"')
+    body = '<section><div class="wrap"><div class="prose"><h1>Stránka nenalezena</h1><p>Tuhle adresu neznáme. Vraťte se na <a href="/">úvodní stranu</a> nebo nám zavolejte na <a href="tel:+420603382392">603 382 392</a>.</p><ul class="plainlist"><li><a href="/#formular">Vložit nemovitost k pronájmu</a></li><li><a href="/nabidky/">Aktuální nabídky</a></li><li><a href="/#lokality">Lokality</a></li><li><a href="/o-nas/">O nás</a></li></ul></div></div></section>'
+    h = page("/404.html", "Stránka nenalezena | Pronájmy Západ", "Stránka nenalezena.", body, [ORG]).replace('content="' + ROBOTS + '"', 'content="noindex"')
     (OUT / "404.html").write_text(h, encoding="utf-8")
 
 def static_files():

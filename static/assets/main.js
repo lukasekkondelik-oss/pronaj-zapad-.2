@@ -1,4 +1,14 @@
 (function(){
+  // hero video: jen na širších displejích a bez omezení pohybu; na mobilu zůstává statický snímek (šetří data)
+  var hv=document.querySelector('.hero-bg');
+  if(hv){
+    var wide=window.matchMedia('(min-width:761px)').matches,calm=!window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(wide&&calm){
+      var webm=hv.getAttribute('data-webm'),mp4=hv.getAttribute('data-mp4');
+      hv.preload='metadata';hv.src=(hv.canPlayType&&hv.canPlayType('video/webm'))?webm:mp4;
+      var p=hv.play();if(p&&p.catch)p.catch(function(){});
+    }else hv.remove();
+  }
   var b=document.querySelector('.burger'),n=document.querySelector('.nav');
   if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
     n.addEventListener('click',function(e){if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false')}})}
