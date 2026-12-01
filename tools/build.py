@@ -289,7 +289,7 @@ def place_tiles(skip=None):
     return out
 
 def home():
-    # TODO (klientka): potvrdit čísla v řadě důkazů (16+ let, 900+ pronájmů) a rok vzniku kanceláře; texty jsou z jejích webových stránek
+    # Čísla (16+ let, 550+ prodaných, 900+ pronájmů, 1 200+ klientů) jsou oficiální údaje kanceláře; TODO: doplnit rok vzniku kanceláře
     body = f'''
 <section class="hero hero-video dark" aria-labelledby="h1"><video class="hero-bg" muted loop playsinline preload="none" poster="/assets/video/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture data-webm="/assets/video/hero.webm" data-mp4="/assets/video/hero.mp4"></video><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
 <span class="eyebrow">Pronájmy Západ · ALFA ESTATE, Karlovy Vary</span>
@@ -362,7 +362,7 @@ VAL_ICON = {
 }
 TEAM = [
  dict(key="sona", name="Soňa Petříková", role="Certifikovaná realitní makléřka", img="/assets/team/sona.jpg", size=(506, 582), tel="+420603382392", tel_h="603 382 392",
-      bio=["V oboru je více než 16 let a pracuje na trhu v Karlovarském kraji. Podle údajů z webu kanceláře se podílela na prodeji více než 550 nemovitostí a na realizaci více než 900 pronájmů.",
+      bio=["V oboru je více než 16 let a pracuje na trhu v Karlovarském kraji. Podílela se na prodeji více než 550 nemovitostí a na realizaci více než 900 pronájmů.",
            "Domluví se německy a anglicky, takže pomůže i majitelům a nájemníkům ze zahraničí."]),   # TODO: doplnit od Soni zaměření, odkud je a jednu konkrétní zkušenost
  dict(key="vit", name="Vít Čirik", role="Realitní makléř a stavební specialista", img="/assets/team/vit.jpg", size=(512, 588), tel="+420776686776", tel_h="776 686 776",
       bio=["Specializuje se na rekonstrukce, investice a výstavbu rodinných domů na klíč. Má za sebou více než 50 realizací staveb a ve společnosti je má na starosti.",
