@@ -427,3 +427,8 @@ summary{display:flex}
   .brand small{display:none}
 }
 @media (max-width:360px){.brand b{font-size:.85rem}.brand-logo{height:30px}}
+
+.ptile.hasimg::before{background:linear-gradient(0deg,rgba(15,26,42,.82),rgba(15,26,42,.1) 62%),var(--img) var(--pos,center)/cover}
+.ptile.t0{--pos:center 42%}
+.ptile.hasimg::before{background:linear-gradient(0deg,rgba(15,26,42,.9),rgba(15,26,42,.55) 38%,rgba(15,26,42,.05) 78%),var(--img) var(--pos,center)/cover}
+.ptile.hasimg .pt-in{text-shadow:0 1px 8px rgba(0,0,0,.45)}
