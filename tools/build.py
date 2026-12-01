@@ -170,7 +170,7 @@ def header(active=""):
     return f'''<a class="skip" href="#obsah">Přeskočit na obsah</a>
 <div class="topbar">Zajímá vás jen odhad ceny nemovitosti? <a href="{ODHAD_URL}" target="_blank" rel="noopener">Zjistěte ho zde →</a></div>
 <header class="hdr"><div class="wrap">
-<a class="brand" href="/">{ROOF}<span><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
+<a class="brand" href="/"><img class="brand-logo" src="/assets/logo-alfa-light.png" alt="ALFA ESTATE V&amp;S Partners" width="125" height="44"><span class="brand-t"><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
 <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav class="nav" id="nav" aria-label="Hlavní navigace">
 <a href="/nabidky/">Nabídky</a><a href="/#jak-to-funguje">Pro majitele</a><a href="/#lokality">Lokality</a><a href="/o-nas/">O nás</a><a href="/#faq">Časté dotazy</a>
@@ -181,7 +181,7 @@ def footer():
     pl = "".join(f'<li><a href="/pronajem-{s}/">Pronájem {E(p["name"])}</a></li>' for s, p in PLACES.items())
     return f'''<footer class="ftr"><div class="wrap">
 <div class="cols">
-<div><a class="brand" href="/">{ROOF}<span><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
+<div><a class="brand brand-plain" href="/"><span class="brand-t"><b>Pronájmy Západ</b><small>Karlovarský kraj</small></span></a>
 <a class="ftr-logo" href="{MAIN_SITE}" rel="noopener" aria-label="ALFA ESTATE V&amp;S Partners, hlavní web"><img src="/assets/logo-alfa-light.png" alt="ALFA ESTATE V&amp;S Partners" width="180" height="63" loading="lazy"></a>
 <p style="margin-top:18px">Regionální portál pronájmů pro majitele nemovitostí. Provozuje realitní kancelář <a href="{MAIN_SITE}" rel="noopener">ALFA ESTATE V&amp;S Partners</a>, certifikovanou realitní kancelář v Karlových Varech. Člen Realitní komory ČR.</p></div>
 <div><h3>Lokality</h3><ul><li><a href="/nabidky/">Aktuální nabídky</a></li>{pl}<li><a href="/o-nas/">O nás</a></li></ul></div>

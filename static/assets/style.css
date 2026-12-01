@@ -413,3 +413,17 @@ summary{display:flex}
 .btn.sm{min-height:44px}
 .ftr li a,.legal a{min-width:44px}
 .about-hero p>a{display:inline-flex;align-items:center;min-height:44px}
+
+/* logo ALFA ESTATE v hlavičce místo ikony domu */
+.brand{gap:14px}
+.brand-logo{display:block;height:44px;width:auto}
+.brand-t{display:block;padding-left:14px;border-left:1px solid rgba(179,155,114,.45)}
+.brand-plain .brand-t{padding-left:0;border-left:0}
+@media (max-width:560px){
+  .brand{gap:10px}
+  .brand-logo{height:34px}
+  .brand-t{padding-left:10px}
+  .brand b{font-size:.98rem;letter-spacing:.04em}
+  .brand small{display:none}
+}
+@media (max-width:360px){.brand b{font-size:.85rem}.brand-logo{height:30px}}
