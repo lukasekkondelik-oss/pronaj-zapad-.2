@@ -432,3 +432,8 @@ summary{display:flex}
 .ptile.t0{--pos:center 42%}
 .ptile.hasimg::before{background:linear-gradient(0deg,rgba(15,26,42,.9),rgba(15,26,42,.55) 38%,rgba(15,26,42,.05) 78%),var(--img) var(--pos,center)/cover}
 .ptile.hasimg .pt-in{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+
+/* hero stránek měst s fotografií */
+.hero-photo::before{background:linear-gradient(90deg,rgba(15,26,42,.92) 0%,rgba(15,26,42,.78) 50%,rgba(15,26,42,.5) 100%),linear-gradient(180deg,rgba(15,26,42,.25),rgba(15,26,42,.5)),var(--img) var(--pos,center 40%)/cover}
+.hero-photo{min-height:340px;display:flex;align-items:center}
+.hero-photo .wrap{width:100%}

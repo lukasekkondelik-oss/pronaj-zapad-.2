@@ -430,7 +430,7 @@ def place_pages():
         others = "".join(f'<a class="place" href="/pronajem-{o}/"><b>{E(q["name"])}</b></a>' for o, q in PLACES.items() if o != s)
         faq = [FAQ[0], FAQ[1]] + p["faq"]
         body = f'''
-<section class="hero dark" style="padding:64px 0 72px">{SKYLINE}<div class="wrap">
+<section class="hero dark{" hero-photo" if place_img(s) else ""}" style="padding:64px 0 72px{";--img:url(" + place_img(s) + ")" if place_img(s) else ""}">{"" if place_img(s) else SKYLINE}<div class="wrap">
 <p class="crumbs"><a href="/">Pronájmy Západ</a> › Pronájem {E(p["name"])}</p>
 <h1 style="font-size:clamp(2rem,4.4vw,3.2rem);max-width:20ch">Pronájem nemovitosti {E(p["loc"])}</h1>
 <p class="lead">{E(p["intro"])}</p>
