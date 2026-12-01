@@ -291,7 +291,7 @@ def home():
     body = f'''
 <section class="hero hero-video dark" aria-labelledby="h1"><video class="hero-bg" muted loop playsinline preload="none" poster="/assets/video/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture data-webm="/assets/video/hero.webm" data-mp4="/assets/video/hero.mp4"></video><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
 <span class="eyebrow">Pronájmy Západ · ALFA ESTATE, Karlovy Vary</span>
-<h1 id="h1">Pronajměte byt nebo dům v Karlovarském kraji. <em>Zbytek vyřídíme my.</em></h1>
+<h1 id="h1">Pronajměte byt nebo dům v Karlovarském kraji. Zbytek vyřídíme my.</h1>
 <p class="lead">Zveřejnění nabídky je zdarma. Fotky, prohlídky a nájemní smlouvu si přidáte, když je budete chtít, a cenu vám řekneme předem.</p>
 <div class="cta"><a class="btn" href="#formular">Vložit nemovitost</a><a class="btn ghost" href="tel:+420603382392">Zavolat Soně: 603 382 392</a></div>
 </div></section>
