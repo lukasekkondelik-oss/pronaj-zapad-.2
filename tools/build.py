@@ -79,7 +79,7 @@ FAQ = [
 ]
 
 PLACES = {
- "karlovy-vary": dict(name="Karlovy Vary", loc="v Karlových Varech", sub="Kancelář máme v Rybářích. Čtvrti jako Drahovice, Tuhnice nebo Stará Role známe z praxe.",
+ "karlovy-vary": dict(name="Karlovy Vary", loc="v Karlových Varech", short="Kancelář máme v Rybářích.", sub="Kancelář máme v Rybářích. Čtvrti jako Drahovice, Tuhnice nebo Stará Role známe z praxe.",
    title="Pronájem bytu a domu v Karlových Varech pro majitele",
    desc="Pronajímáte byt nebo dům v Karlových Varech? Zveřejnění nabídky zdarma, pomoc s fotkami, prohlídkami i nájemní smlouvou. Místní realitní kancelář ALFA ESTATE.",
    intro="Karlovy Vary jsou naší domovskou adresou. Kancelář máme v Rybářích a trh v okolí známe z každodenní praxe. Pomůžeme vám nastavit nájemné, připravit nabídku a najít vhodného nájemníka.",
@@ -277,13 +277,15 @@ def place_img(slug):
     f = STATIC / "assets" / "places" / f"{slug}.jpg"
     return f"/assets/places/{slug}.jpg" if f.is_file() else ""
 
-def place_tiles():
+def place_tiles(skip=None):
     out = ""
     for i, (sl, p) in enumerate(PLACES.items()):
+        if sl == skip:
+            continue
         img = place_img(sl)
         st = f' style="--img:url({img})"' if img else ""
-        cls = "ptile big" if i == 0 else "ptile"
-        out += f'<a class="{cls} t{i}{" hasimg" if img else ""}" href="/pronajem-{sl}/"{st}><span class="pt-in"><b>{E(p["name"])}</b><small>{E(p["sub"])}</small></span></a>'
+        cls = "ptile big" if (i == 0 and skip is None) else "ptile"
+        out += f'<a class="{cls} t{i}{" hasimg" if img else ""}" href="/pronajem-{sl}/"{st}><span class="pt-in"><b>{E(p["name"])}</b><small>{E(p["sub"] if cls.startswith("ptile big") else p.get("short", p["sub"]))}</small></span></a>'
     return out
 
 def home():
@@ -427,7 +429,7 @@ def about_page():
 def place_pages():
     for s, p in PLACES.items():
         path = f"/pronajem-{s}/"
-        others = "".join(f'<a class="place" href="/pronajem-{o}/"><b>{E(q["name"])}</b></a>' for o, q in PLACES.items() if o != s)
+        others = place_tiles(skip=s)
         faq = [FAQ[0], FAQ[1]] + p["faq"]
         body = f'''
 <section class="hero dark{" hero-photo" if place_img(s) else ""}" style="padding:64px 0 72px{";--img:url(" + place_img(s) + ")" if place_img(s) else ""}">{"" if place_img(s) else SKYLINE}<div class="wrap">
@@ -443,7 +445,7 @@ def place_pages():
 <section class="citycta"><div class="wrap"><div><h2>Máte byt nebo dům {E(p["loc"])}?</h2><p>Zveřejnění nabídky je zdarma, ostatní služby si domluvíme předem. Ozveme se v pracovní dny mezi 9 a 17 hodinou.</p></div>
 <div class="cta"><a class="btn" href="/#formular">Vložit nemovitost</a><a class="btn ghost-dark" href="tel:+420603382392">Zavolat 603 382 392</a></div></div></section>
 <section class="alt"><div class="wrap"><h2>Časté dotazy</h2><div class="prose" style="max-width:820px">{faq_html(faq)}</div></div></section>
-<section><div class="wrap"><h2>Další lokality</h2><div class="places more">{others}</div></div></section>'''
+<section><div class="wrap"><h2>Další lokality</h2><div class="ptiles more">{others}</div></div></section>'''
         area = {"@type": "City", "name": p["name"]}
         graph = [ORG,
           {"@type": "WebPage", "@id": url(path) + "#webpage", "url": url(path), "name": p["title"], "isPartOf": {"@id": DOMAIN + "/#website"}, "inLanguage": "cs", "dateModified": TODAY},
