@@ -122,7 +122,7 @@ test('Turnstile: bez tokenu a se špatným tokenem 403, správný projde, bez ko
   try {
     assert.equal((await start()).status, 403);
     assert.equal((await start({ turnstile: 'bad' })).status, 403);
-    assert.equal((await start({ turnstile: 'ok-token' })).status, 200);
+    assert.equal((await start({ turnstile: 'ok-token:podklady' })).status, 200);
     delete process.env.TURNSTILE_SECRET; delete process.env.ALLOW_NO_CAPTCHA;
     assert.equal((await start()).status, 500, 'bez konfigurace se antispam nikdy nevypíná potichu');
   } finally {
@@ -194,7 +194,7 @@ test('Mám zájem: Turnstile se vyžaduje a výpadek Make vrátí chybu místo t
   process.env.TURNSTILE_SECRET = 'sekret'; process.env.TURNSTILE_VERIFY_URL = `http://127.0.0.1:${port}/ts`;
   try {
     assert.equal((await ask({})).status, 403);
-    assert.equal((await ask({ turnstile: 'ok-token' })).status, 200);
+    assert.equal((await ask({ turnstile: 'ok-token:poptavka' })).status, 200);
   } finally { delete process.env.TURNSTILE_VERIFY_URL; if (keep) process.env.TURNSTILE_SECRET = keep; else delete process.env.TURNSTILE_SECRET; }
   mock.setMakeDown(true);
   try { assert.equal((await ask({})).status, 502, 'návštěvník se dozví, že se odeslání nepovedlo'); } finally { mock.setMakeDown(false); }
@@ -216,4 +216,21 @@ test('podklady: e-mail je nepovinný, ale když je, musí být platný', async (
   assert.equal(bez.status, 200); assert.equal(bez.body.ok, true);
   const spatny = await start({ ...GOOD, email: 'neni-email' });
   assert.equal(spatny.status, 422); assert.deepEqual(spatny.body.chyby, ['email']);
+});
+
+test('Turnstile: token z jiného formuláře (action) a z cizí domény (hostname) se odmítne', async () => {
+  const keep = { s: process.env.TURNSTILE_SECRET, h: process.env.TURNSTILE_HOSTNAMES };
+  process.env.TURNSTILE_SECRET = 'sekret'; process.env.TURNSTILE_VERIFY_URL = `http://127.0.0.1:${port}/ts`;
+  try {
+    assert.equal((await start({ turnstile: 'ok-token:poptavka' })).status, 403, 'token z formuláře Mám zájem nesmí projít u podkladů');
+    assert.equal((await start({ turnstile: 'ok-token' })).status, 403, 'token bez action se odmítne');
+    assert.equal((await ask({ turnstile: 'ok-token:podklady' })).status, 403, 'a naopak');
+    process.env.TURNSTILE_HOSTNAMES = 'pronajmyzapad.cz, www.pronajmyzapad.cz';
+    assert.equal((await start({ turnstile: 'ok-token:podklady:pronajmyzapad.cz' })).status, 200);
+    assert.equal((await start({ turnstile: 'ok-token:podklady:evil.example' })).status, 403, 'cizí hostname se odmítne');
+  } finally {
+    delete process.env.TURNSTILE_VERIFY_URL;
+    if (keep.s) process.env.TURNSTILE_SECRET = keep.s; else delete process.env.TURNSTILE_SECRET;
+    if (keep.h) process.env.TURNSTILE_HOSTNAMES = keep.h; else delete process.env.TURNSTILE_HOSTNAMES;
+  }
 });

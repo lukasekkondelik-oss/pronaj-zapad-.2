@@ -135,7 +135,7 @@ def form_html(idp="f", place=None):
     opts = lambda xs: "".join(f'<option>{E(x)}</option>' for x in xs)
     city = place["name"] if place else ""
     O_TYP, O_DISP, O_POMOC = opts(["Byt","Rodinný dům","Chata / rekreační objekt","Komerční prostor","Jiné"]), opts(["Garsonka","1+kk","1+1","2+kk","2+1","3+kk","3+1","4+kk a větší","Jiná"]), opts(["Jen zveřejnění nabídky","Zveřejnění + fotografie a text","Prohlídky a komunikace se zájemci","Nájemní smlouva","Kompletní servis","Zatím nevím, poraďte mi"])
-    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
+    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-action="podklady" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
     return f'''<form class="form" data-podklady id="{idp}-form" novalidate>
 <p class="stepno" data-stepno aria-live="polite">Krok <b>1</b> ze 2</p>
 <fieldset data-step="1">
@@ -635,7 +635,7 @@ def listing_page(l):
         gallery = f'<div class="gal"><div class="noimg big">{ICON["image"]}<span>Fotografie připravujeme</span></div></div>'
     intro_bits = [l["type"] + (f' {l["disposition"]}' if l.get("disposition") else ""), where]
     short = f'{" · ".join(intro_bits)}. ' + (f'Nájemné {czk(l["rent_czk"])} měsíčně.' if l.get("rent_czk") else "Cenu sdělíme na dotaz.")
-    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
+    captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-action="poptavka" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
     inquiry = f'''<form class="form" id="zajem" data-zajemce novalidate>
 <h3>Mám zájem o prohlídku</h3><input type="hidden" name="nabidka_id" value="{E(l["id"])}"><input type="hidden" name="nabidka" value="{E(l["title"])}"><input type="hidden" name="nabidka_url" value="{E(url(path))}"><input type="hidden" name="kontakt" value="{E(name)}">
 <div class="row one"><div><label for="q-jmeno">Jméno a příjmení</label><input id="q-jmeno" name="jmeno" required autocomplete="name"></div></div>

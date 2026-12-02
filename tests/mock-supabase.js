@@ -17,7 +17,10 @@ function createMock({ key = 'svc' } = {}) {
     const u = new URL(req.url, 'http://x'), body = await readAll(req);
     const send = (s, o) => { res.statusCode = s; if (o !== undefined) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); } else res.end(); };
     if (u.pathname === '/hook') { if (makeDown) return send(500, {}); hooks.push(JSON.parse(body.toString())); return send(200, { ok: true }); }
-    if (u.pathname === '/ts') { const p = new URLSearchParams(body.toString()); return send(200, { success: p.get('response') === 'ok-token' }); }
+    if (u.pathname === '/ts') {           // token „ok-token:akce:hostname“ projde a vrátí danou akci a hostname (výchozí hostname pronajmyzapad.cz)
+      const t = (new URLSearchParams(body.toString()).get('response') || '').split(':');
+      return send(200, { success: t[0] === 'ok-token', action: t[1] || '', hostname: t[2] || 'pronajmyzapad.cz' });
+    }
     if (req.headers.authorization !== 'Bearer ' + key) return send(401, { message: 'unauthorized' });
     const tm = u.pathname.match(/^\/rest\/v1\/(submissions|inquiry_events)$/);
     if (tm) {
