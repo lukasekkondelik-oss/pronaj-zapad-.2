@@ -26,7 +26,7 @@ Softreal ─GET─► /api/softreal ─► Supabase (listings, listing_raw, list
 | `add` | `{"ok":true,"url":"https://pronajmyzapad.cz/nabidky/<slug>/"}`; nabídka na web nepatří (prodej, projekt, budova, zahraničí, jiný druh): `{"ok":true,"silent":true}` a případná stará nabídka se skryje |
 | `delete` | `{"ok":true}`, i když nabídku neznáme; nabídka se skryje, fotky a syrová data se smažou |
 | `list` | `{"list":["1234","1235"]}`, jen nabídky ze Softrealu; při chybě HTTP 500, nikdy neúplný seznam |
-| chyba | 401 špatné heslo (kontroluje se jako první, i když není nastavené), 400 chybný požadavek nebo adresa mimo softreal.cz, 422 chyba v nabídce, 502 Softreal nejde stahovat, 503 nabídku právě zpracováváme, 500 chyba webu |
+| chyba | 401 špatné heslo (kontroluje se jako první, i když není nastavené), 400 chybný požadavek nebo adresa mimo softreal.cz, 422 chyba v nabídce, 502 Softreal nejde stahovat nebo zpracování trvá příliš dlouho, 503 nabídku právě zpracováváme, 500 chyba webu |
 
 Softreal volá webhook synchronně po balíčcích (zhruba 4 nabídky každé 2 minuty, při prázdné frontě do 2 minut). Při chybě export sám znovu nespustí, makléřka musí nabídku vystavit znovu.
 Archivace nebo změna stavu: nejdřív přijde `delete`, a pokud makléřka exportuje pronajatou, rezervovanou nebo prodanou nabídku, přijde `add` se stavem.
@@ -59,7 +59,7 @@ druhé volání počká a pak jen potvrdí stejný výsledek (fotky se znovu nes
 
 ## Cron
 Změna spouští sestavení webu hned. Denní cron `/api/cleanup` zároveň volá `runSync`: pokud se sestavení po změně nepodařilo spustit (výpadek Deploy Hooku), zopakuje ho.
-Funkce `api/softreal.js` má v `vercel.json` limit 60 s (Softreal čeká nejvýš 60 s, po 50 s vracíme chybu).
+Funkce `api/softreal.js` má limit 30 s (výchozí v `vercel.json`; delší limit u tohoto tarifu Vercel odmítl a nasazení selhalo), proto import vrací po 25 s chybu a nabídku je nutné vystavit znovu (běžné nabídky s desítkami fotek se stihnou). Jde změnit proměnnou `SOFTREAL_BUDGET_MS`, pokud tarif dovolí delší limit.
 
 ## Bezpečnost
 - Heslo se porovnává v konstantním čase a kontroluje se jako první; bez nastaveného hesla se odmítnou všechna volání.
