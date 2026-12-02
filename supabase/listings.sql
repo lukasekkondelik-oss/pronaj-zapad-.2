@@ -60,3 +60,10 @@ alter table public.sync_state enable row level security;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('listing-photos', 'listing-photos', true, 5242880, array['image/jpeg'])
   on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg'];
+
+-- Zámek proti souběžnému zpracování téže nabídky (Softreal může volání zopakovat, i když první ještě běží).
+create table if not exists public.listing_locks (
+  softreal_id  text primary key,
+  locked_until timestamptz not null
+);
+alter table public.listing_locks enable row level security;

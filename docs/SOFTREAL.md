@@ -1,65 +1,75 @@
 # Napojení na Softreal (webhook „Softreal WP plugin“)
 
-**Stav (2. 12. 2026): příjem nabídek je naprogramovaný a otestovaný na napodobenině Softrealu. Čeká na živé připojení**
-(`SOFTREAL_URL`, `SOFTREAL_CHANNEL_ID`, `SOFTREAL_SECRET`, `DEPLOY_HOOK_URL`) a na ověření podle skutečného vzorku XML.
+**Stav (3. 12. 2026): příjem nabídek je naprogramovaný podle návodu `softreal-navod-web-exporter.md` a otestovaný na napodobenině Softrealu. Softreal má nastavenou adresu
+webhooku i heslo. Čeká na ve Vercelu nastavená `SOFTREAL_SECRET` a `DEPLOY_HOOK_URL` a na ověření se skutečnou nabídkou.**
 Návod dodavatele je v `docs/softreal-navod-od-dodavatele.md`.
 
 ## Jak to funguje
-1. Makléřka v Softrealu označí nabídku pro tento web (kanál) nebo ji změní.
-2. Softreal zavolá `GET https://pronajmyzapad.cz/api/softreal?channel_id=…&secret=…&softrealAction=add|delete|list&id=…`. Webhook nenese data nabídky.
-3. `lib/softreal.js` si stáhne detail a makléře ze Softrealu (XML), uloží nabídku do Supabase (`listings` veřejně čitelné, `listing_raw` neveřejné),
-   zařadí fotky do fronty (`listing_photos`) a odpoví JSONem. Fotky se stáhnou, ověří (md5 z hlavičky `Softreal-File-Checksum`), zmenší
-   (velká 1600 px, miniatura 640 px, JPEG přes `sharp`) a uloží do veřejného bucketu `listing-photos`. V requestu se na to věnuje až 20 s, zbytek dodělá cron.
-4. Změna se označí v `sync_state` (dirty). Když nic nečeká, uplyne prodleva 60 s od poslední změny a od posledního sestavení aspoň 60 s,
-   zavolá se **Vercel Deploy Hook** a statický web se sestaví znovu (`tools/build.py` čte nabídky ze Supabase pod anonymním klíčem).
-   Více změn za sebou se tak sloučí do jednoho sestavení.
+Podle novějšího návodu `docs/softreal-navod-web-exporter.md` (z `https://s2.system.softreal.cz/alfa/softreal/publicExportNemovitosti/guide`):
+1. Makléřka v Softrealu vystaví nabídku na web (nebo ji změní).
+2. Softreal zavolá `GET https://pronajmyzapad.cz/api/softreal?system=…&channel_id=…&secret=…&softrealAction=add|delete|list&id=…`.
+   **Adresu instance (`system`, base64) i číslo webu (`channel_id`) posílá v každém volání**, na webu se nastavuje jen heslo.
+3. `lib/softreal.js` ověří heslo (jako první), zamkne nabídku, **nejdřív stáhne všechno** (detail, makléře, nové fotky) a teprve potom přepíše uloženou
+   nabídku v Supabase, takže při chybě zůstane stará verze. Fotky se stahují po čtyřech najednou, zmenší se (velká 1600 px, miniatura 640 px, přes `sharp`) a uloží do
+   veřejného bucketu `listing-photos`. Stejné `export_id` se nestahuje znovu, fotky, které v XML už nejsou, se smažou až po uložení.
+4. Odpoví `{"ok":true,"url":"…"}` (HTTP 200). Chyba je HTTP 4xx/5xx a `{"error":"česky co opravit"}`, nikdy s `ok`.
+5. Když se nabídka změnila, zavolá se **Vercel Deploy Hook** a statický web se sestaví znovu (`tools/build.py` čte nabídky ze Supabase pod anonymním klíčem).
 
 ```
-Softreal ─GET─► /api/softreal ─► Supabase (listings, listing_raw, listing_photos, bucket listing-photos)
-                                        ▲                                   │
-              cron /api/softreal-sync ──┘ (dokončí fotky, spustí sestavení)   └─► Deploy Hook ─► build.py ─► web
+Softreal ─GET─► /api/softreal ─► Supabase (listings, listing_raw, listing_photos, listing_locks, bucket listing-photos)
+                                          │
+                                          └─► (změna) Deploy Hook ─► build.py ─► web
 ```
+
+| Akce | Odpověď |
+|---|---|
+| `add` | `{"ok":true,"url":"https://pronajmyzapad.cz/nabidky/<slug>/"}`; nabídka na web nepatří (prodej, projekt, budova, zahraničí, jiný druh): `{"ok":true,"silent":true}` a případná stará nabídka se skryje |
+| `delete` | `{"ok":true}`, i když nabídku neznáme; nabídka se skryje, fotky a syrová data se smažou |
+| `list` | `{"list":["1234","1235"]}`, jen nabídky ze Softrealu; při chybě HTTP 500, nikdy neúplný seznam |
+| chyba | 401 špatné heslo (kontroluje se jako první, i když není nastavené), 400 chybný požadavek nebo adresa mimo softreal.cz, 422 chyba v nabídce, 502 Softreal nejde stahovat, 503 nabídku právě zpracováváme, 500 chyba webu |
+
+Softreal volá webhook synchronně po balíčcích (zhruba 4 nabídky každé 2 minuty, při prázdné frontě do 2 minut). Při chybě export sám znovu nespustí, makléřka musí nabídku vystavit znovu.
+Archivace nebo změna stavu: nejdřív přijde `delete`, a pokud makléřka exportuje pronajatou, rezervovanou nebo prodanou nabídku, přijde `add` se stavem.
 
 ## Pravidla zobrazení
 | Co | Jak se zachází |
 |---|---|
-| Druh a typ | Jen pronájem (`bus_type_id` 2) a druhy z `SOFTREAL_CATEGORIES` (výchozí `4,6,10` = byt, dům, chata). Jinak Softreal dostane `silent: true` a případná stará nabídka se skryje. |
-| Stav `sr_status` | 0 aktivní, 1 rezervace (štítek Rezervováno), 3 pronajato (štítek Pronajato, 30 dní, pak zmizí; `RENTED_VISIBLE_DAYS`), 2 archiv a 4 příprava (skryto). Bez `sr_status` se bere `sr_extra_info`. |
-| Cena | Měsíční nájemné; za m² / měsíc se násobí plochou, za rok se dělí 12. Bez ceny nebo v EUR se zobrazí „Cena na dotaz“ (nebo poznámka z Softrealu). |
+| Druh a typ | Jen pronájem (`bus_type_id` 2), prefix `N` (ne projekt `D`, budova `C`, zahraničí `F`) a druhy z `SOFTREAL_CATEGORIES` (výchozí `4,6,10` = byt, dům, chata). |
+| Stav `sr_status` | 0, 5, 6 zobrazit, 1 rezervace (štítek Rezervováno), 3 pronajato (štítek Pronajato, 30 dní, pak zmizí; `RENTED_VISIBLE_DAYS`), 2 archiv a 4 příprava skrýt. `sr_extra_info` se nepoužívá. |
+| Cena | Měsíční nájemné; za m² / měsíc se násobí plochou, za rok se dělí 12. **Cena 0 (skrytá) a 1 („Info v RK“) není částka**, stejně jako cizí měna: zobrazí se „Cena na dotaz“ (nebo poznámka z Softrealu). |
+| Pole | Dispozice `sr_flat_kind_name`, plocha `sr_usable_area`, podlaží `sr_floor_number`/`sr_floors`, vybavení `furnished` (1 ano, 2 ne, 3 částečně), volné od `ready_date`, PENB `energy_efficiency_rating`, balkon, lodžie, terasa, sklep, garáž, parkování, výtah, bazén jen při hodnotě **1** (`-1` je ne). Dispozice a plocha mají záložní dohledání z názvu nabídky. |
+| Fotky | Podle `sequence_order`; 404 se vynechá; soubor, který není JPEG, nebo jiná chyba stažení = chyba celého `add`; fotka s `room_type` 27 (nesouvisející) se nezobrazí. Videa se neukládají. |
+| Popis | HTML se odstraní, `&amp;` se převede zpátky jednou, na webu se text escapuje. |
 | Adresa | Zobrazuje se jen město a část města, ulice se do veřejných dat vůbec neukládá. |
-| Adresa stránky | Vzniká jednou z názvu a ID, pak se nemění, ani když makléřka nabídku přejmenuje. |
-| Makléř | Jméno a telefon z `users_detail` (vyžaduje zapnuté zobrazení makléře na webu v Softrealu); jinak výchozí kontakt. |
-| Smazání (`delete`, archiv) | Nabídka se skryje, fotky i syrová data se smažou. `delete` vždy vrací OK, i když nabídku neznáme. |
+| Adresa stránky | Vzniká jednou z názvu a ID, pak se nemění. |
+| Makléř | Jméno (s tituly) a telefon z `users_detail`, jen když je u makléře zapnuté zobrazení na webu a `is_valid` není 0; jinak výchozí kontakt. Chyba stažení makléře (kromě 404) je chyba celého `add`. |
+| Kauce, zálohy | Tagy zatím neznáme (odhady v `FIELD_TAGS`), doplní se podle prvního skutečného XML. |
 
-## Mapování polí podle tagů v `xitems`
-Tagy parametrů (plocha, dispozice, patro, kauce, PENB, volné od…) jsou **zatím odhady** v `FIELD_TAGS` v `lib/softreal.js`. Dispozice a plocha mají záložní
-dohledání z názvu nabídky („2+kk“, „54 m²“). **Po obdržení stránky `…/softreal/publicExportNemovitosti/doc` a vzorku XML se tagy ověří a opraví**
-(nebo přepíšou proměnnou `SOFTREAL_FIELD_TAGS`, JSON, bez změny kódu). Syrová data jsou uložená v `listing_raw`, takže jde mapování později znovu ověřit
-na skutečných nabídkách.
+## Souběžná volání
+Stejné volání může přijít víckrát a další pokus i když první ještě běží. Pro `add` i `delete` se používá zámek podle čísla nabídky v databázi (`listing_locks`);
+druhé volání počká a pak jen potvrdí stejný výsledek (fotky se znovu nestahují).
 
 ## Nastavení (proměnné ve Vercelu, Production)
 | Proměnná | Význam |
 |---|---|
-| `SOFTREAL_URL` | adresa instance Softrealu (`https://sN.system.softreal.cz/…`), jen https a doména softreal.cz |
-| `SOFTREAL_CHANNEL_ID` | číslo kanálu tohoto webu (1000 + N) |
-| `SOFTREAL_SECRET` | exportní heslo (jen písmena a číslice, 32+ znaků), označit jako Sensitive |
-| `DEPLOY_HOOK_URL` | adresa Deploy Hooku z Vercelu (Settings, Git, Deploy Hooks), adresa musí být na api.vercel.com, Sensitive |
+| `SOFTREAL_SECRET` | exportní heslo (vygeneruje a zadá klient v Softrealu, **Nástroje → Exporty**), Sensitive |
+| `DEPLOY_HOOK_URL` | adresa Deploy Hooku z Vercelu (Settings, Git, Deploy Hooks), musí být na api.vercel.com, Sensitive |
 | `CRON_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_ANON_KEY`, `PUBLIC_URL` | už nastavené |
-| volitelně `SOFTREAL_CATEGORIES`, `RENTED_VISIBLE_DAYS`, `SOFTREAL_DEPLOY_DELAY_MS`, `SOFTREAL_FIELD_TAGS` | ladění |
+| volitelně `SOFTREAL_CHANNEL_ID`, `SOFTREAL_CATEGORIES`, `RENTED_VISIBLE_DAYS`, `SOFTREAL_FIELD_TAGS` | ladění (`SOFTREAL_URL` už není potřeba, adresa přichází v každém volání) |
 
 ## Cron
-Denní cron `/api/cleanup` zároveň volá dokončení fotek a sestavení (`runSync`). **Na Vercel Pro doporučuji přidat v `vercel.json` cron `/api/softreal-sync` každých 5 minut (`*/5 * * * *`)**, aby se dokončené fotky a sestavení
-zpracovaly do několika minut. Bez častého cronu platí: webhook zpracuje fotky do 20 s sám a sestavení spustí další změna nebo denní cron.
+Změna spouští sestavení webu hned. Denní cron `/api/cleanup` zároveň volá `runSync`: pokud se sestavení po změně nepodařilo spustit (výpadek Deploy Hooku), zopakuje ho.
+Funkce `api/softreal.js` má v `vercel.json` limit 60 s (Softreal čeká nejvýš 60 s, po 50 s vracíme chybu).
 
 ## Bezpečnost
-- Secret se porovnává v konstantním čase; špatný secret nebo kanál = HTTP 403 a nic se nezapíše.
-- Parametr `system` se ignoruje (nebezpečí podvrženého Softrealu); stahuje se jen z `SOFTREAL_URL`.
-- Celá adresa požadavku se neloguje (je v ní secret). Vercel ale adresy požadavků do svých logů zapisuje, proto secret občas vyměnit (v Softrealu i ve Vercelu zároveň).
-- Anonymní klíč smí číst jen zobrazitelné nabídky (RLS), syrová data, fronta fotek a stav synchronizace jsou jen pro server (ověřeno testem v databázi).
-- Chyba zpracování jedné nabídky nesmí shodit ostatní; Softreal dostane srozumitelnou hlášku (`message`), ne HTTP 500.
+- Heslo se porovnává v konstantním čase a kontroluje se jako první; bez nastaveného hesla se odmítnou všechna volání.
+- Stahuje se jen z `https://` adres na `softreal.cz` a jeho subdoménách (kontroluje se celá adresa, bez přihlašovacích údajů a portu); přesměrování se nesleduje.
+- Celá adresa požadavku se neloguje (je v ní heslo). Vercel ale adresy požadavků zapisuje do svých logů, proto heslo občas vyměnit (v Softrealu stačí vygenerovat nové a zadat ho ve Vercelu).
+- Anonymní klíč smí číst jen zobrazitelné nabídky (RLS); syrová data, fronta fotek, zámky a stav synchronizace jsou jen pro server.
+- Chyba zpracování jedné nabídky nesmí shodit ostatní.
 
 ## Testy
-`npm test` spustí `tests/softreal.test.js` (napodobenina Softrealu, Supabase a Deploy Hooku, 20 testů včetně skutečného zmenšení fotek) a `tests/softreal_build.test.py`.
+`npm test` spustí `tests/softreal.test.js` (napodobenina Softrealu, Supabase a Deploy Hooku, 24 testů včetně souběžných volání a skutečného zmenšení fotek) a `tests/softreal_build.test.py`.
 
 ## První spuštění
 Viz kroky v Notionu (úkol 11): secret, Deploy Hook, proměnné, zpráva jednateli, zkušební export 1–2 nabídek, kontrola v Supabase (`listings`, `listing_photos`),

@@ -62,6 +62,9 @@
   "functions": {
     "api/*.js": {
       "maxDuration": 30
+    },
+    "api/softreal.js": {
+      "maxDuration": 60
     }
   },
   "regions": [
