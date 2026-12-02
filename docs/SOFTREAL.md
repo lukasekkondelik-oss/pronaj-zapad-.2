@@ -48,7 +48,7 @@ na skutečných nabídkách.
 | volitelně `SOFTREAL_CATEGORIES`, `RENTED_VISIBLE_DAYS`, `SOFTREAL_DEPLOY_DELAY_MS`, `SOFTREAL_FIELD_TAGS` | ladění |
 
 ## Cron
-V `vercel.json` je `/api/softreal-sync` jednou denně (Hobby povoluje jen denní cron). **Na Vercel Pro změnit na `*/5 * * * *`**, aby se dokončené fotky a sestavení
+Denní cron `/api/cleanup` zároveň volá dokončení fotek a sestavení (`runSync`). **Na Vercel Pro doporučuji přidat v `vercel.json` cron `/api/softreal-sync` každých 5 minut (`*/5 * * * *`)**, aby se dokončené fotky a sestavení
 zpracovaly do několika minut. Bez častého cronu platí: webhook zpracuje fotky do 20 s sám a sestavení spustí další změna nebo denní cron.
 
 ## Bezpečnost
