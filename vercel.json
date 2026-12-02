@@ -57,11 +57,21 @@
     {
       "path": "/api/cleanup",
       "schedule": "17 3 * * *"
+    },
+    {
+      "path": "/api/softreal-sync",
+      "schedule": "7 4 * * *"
     }
   ],
   "functions": {
     "api/*.js": {
       "maxDuration": 30
+    },
+    "api/softreal.js": {
+      "maxDuration": 60
+    },
+    "api/softreal-sync.js": {
+      "maxDuration": 60
     }
   },
   "regions": [

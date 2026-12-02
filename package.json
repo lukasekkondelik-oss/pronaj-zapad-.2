@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/api.test.js"
+    "test": "node --test tests/api.test.js tests/softreal.test.js && python3 tests/softreal_build.test.py"
   },
   "dependencies": {
     "sharp": "^0.35.6"

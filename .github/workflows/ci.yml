@@ -10,12 +10,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "22" }
+      - name: Závislosti
+        run: npm ci
       - name: Sestavení webu (ukázková data)
         run: USE_SAMPLE=1 python3 tools/build.py
-      - name: Kontrola JS administrace
-        run: node --check static/admin/admin.js && node --check static/assets/podklady.js
-      - name: Testy API
-        run: node --test tests/api.test.js
-      - name: Testy zpracování Softrealu
-        run: python3 tests/softreal.test.py
+      - name: Kontrola JS administrace a formulářů
+        run: node --check static/admin/admin.js && node --check static/assets/podklady.js && node --check static/assets/main.js
+      - name: Testy API a příjmu nabídek
+        run: node --test tests/api.test.js tests/softreal.test.js
+      - name: Testy nabídek při sestavení
+        run: python3 tests/softreal_build.test.py

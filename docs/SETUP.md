@@ -72,6 +72,7 @@ Dashboard → Turnstile → Add site (doména webu). Získáte *Site Key* (veře
 | `PUBLIC_URL` | jen funkce | `https://pronajmyzapad.cz` (odkaz v e-mailu) |
 | `GA_MEASUREMENT_ID` | build | **volitelné**: Google Analytics 4 (G-XXXXXXX). Bez něj web nenastavuje žádné volitelné cookies a lišta se nezobrazuje. S ním se zapne cookie lišta a analytika se načte až po souhlasu. |
 | `SITE_INDEXABLE` | build | **Při spuštění nastavit na `1`.** Bez toho má každá stránka `noindex,nofollow`, aby se testovací kopie neindexovala. Po nastavení znovu nasadit. |
+| `SOFTREAL_URL`, `SOFTREAL_CHANNEL_ID`, `SOFTREAL_SECRET`, `DEPLOY_HOOK_URL` | jen funkce | napojení na Softreal a automatické sestavení po změně nabídek, viz `docs/SOFTREAL.md` |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `SEZNAM_SITE_VERIFICATION` | build | volitelné: ověřovací značky vyhledávačů |
 
 Po změně proměnných pro build je potřeba nové nasazení.

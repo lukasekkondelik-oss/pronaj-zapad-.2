@@ -472,7 +472,7 @@ def not_found():
     (OUT / "404.html").write_text(h, encoding="utf-8")
 
 def static_files():
-    paths = ["/", "/nabidky/", "/o-nas/"] + [f"/pronajem-{s}/" for s in PLACES] + [f"/nabidky/{l['slug']}/" for l in LISTINGS]
+    paths = ["/", "/nabidky/", "/o-nas/"] + [f"/pronajem-{s}/" for s in PLACES] + [f"/nabidky/{l['slug']}/" for l in LISTINGS if l.get("status") != "rented"]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{url(p)}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if p=='/' else '0.8'}</priority></url>\n" for p in paths) + "</urlset>\n"
     (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
@@ -488,7 +488,7 @@ def static_files():
 - [Aktuální nabídky pronájmů]({DOMAIN}/nabidky/): byty a domy k pronájmu v Karlovarském kraji
 """ + "".join(f"- [Pronájem {p['name']}]({url(f'/pronajem-{s}/')}): {p['desc']}\n" for s, p in PLACES.items()) + f"""
 ## Aktuální nabídky
-""" + ("".join(f"- [{l['title']}]({url('/nabidky/'+l['slug']+'/')}): {l['type']} {l.get('disposition') or ''}, {l['city']}, {czk(l['rent_czk'])}/měsíc\n" for l in LISTINGS) or "- Aktuálně žádné nabídky.\n") + (f"\nRealizované obchody (reference): {url('/')}#realizovane\n" if REFERENCES else "") + f"""
+""" + ("".join(f"- [{l['title']}]({url('/nabidky/'+l['slug']+'/')}): {l['type']} {l.get('disposition') or ''}, {l['city']}, {rent_label(l)}{'/měsíc' if l.get('rent_czk') else ''}\n" for l in LISTINGS if l.get("status") != "rented") or "- Aktuálně žádné nabídky.\n") + (f"\nRealizované obchody (reference): {url('/')}#realizovane\n" if REFERENCES else "") + f"""
 ## Fakta
 - Oblast působnosti: Karlovarský kraj (Karlovy Vary, Chodov, Cheb, Sokolov, Mariánské Lázně, Ostrov a okolí)
 - Provozovna: {CO["street"]}, {CO["zip"]} {CO["city"]} – {CO["district"]}
@@ -507,22 +507,29 @@ SCHEMA_TYPE = {"Byt": "Apartment", "Rodinný dům": "House"}
 def czk(n):
     return f"{int(n):,}".replace(",", " ") + " Kč"
 
+def rent_label(l):
+    """Nájemné pro zobrazení: částka, poznámka z Softrealu (např. cena v EUR), nebo „Cena na dotaz“."""
+    if l.get("rent_czk"): return czk(l["rent_czk"])
+    return l.get("price_note") or "Cena na dotaz"
+
+def rent_html(l):
+    return f'{E(czk(l["rent_czk"]))}<small> / měsíc</small>' if l.get("rent_czk") else E(rent_label(l))
+
+STATUS_LABEL = {"reserved": "Rezervováno", "rented": "Pronajato"}
+
 def short_date(d):
     y, m, dd = d[:10].split("-")
     return f"{int(dd)}. {int(m)}. {y}"
 
 def photos_of(l):
-    return [{"url": p["url"], "alt": p.get("alt") or l["title"]} for p in (l.get("photos") or []) if p.get("url")]
+    return [{"url": p["url"], "thumb": p.get("thumb") or p["url"], "alt": p.get("alt") or l["title"]} for p in (l.get("photos") or []) if p.get("url")]
 
 def load_listings():
-    """USE_SAMPLE=1 = ukázková data. SOFTREAL_FEED_URL = export ze Softrealu (viz tools/softreal.py).
-    Bez obojího je seznam nabídek prázdný."""
+    """USE_SAMPLE=1 = ukázková data. Jinak nabídky ze Supabase (plní je webhook ze Softrealu, viz tools/softreal.py).
+    Bez připojení k databázi je seznam nabídek prázdný."""
     if os.environ.get("USE_SAMPLE") == "1":
         return softreal.normalize(json.loads((ROOT / "tools" / "sample_listings.json").read_text(encoding="utf-8")))
-    if not os.environ.get("SOFTREAL_FEED_URL"):
-        print("SOFTREAL_FEED_URL nenastaveno – nabídky budou prázdné.")
-        return []
-    return softreal.load(allow_empty=os.environ.get("ALLOW_EMPTY") == "1")
+    return softreal.load()
 
 def load_references():
     name = "sample_references.json" if os.environ.get("USE_SAMPLE") == "1" else None
@@ -531,21 +538,24 @@ def load_references():
 
 def card(l):
     ph = photos_of(l)
-    img = (f'<img src="{E(ph[0]["url"])}" alt="{E(ph[0]["alt"])}" loading="lazy" width="640" height="440">' if ph
+    st = l.get("status", "active")
+    img = (f'<img src="{E(ph[0]["thumb"])}" alt="{E(ph[0]["alt"])}" loading="lazy" width="640" height="440">' if ph
            else f'<div class="noimg">{ICON["image"]}</div>')
-    meta = " · ".join(x for x in [l.get("disposition"), f'{l["area_m2"]} m²' if l.get("area_m2") else None] if x)
+    ribbon = f'<span class="ribbon">{STATUS_LABEL[st]}</span>' if st in STATUS_LABEL else ""
+    meta = " · ".join(x for x in [l.get("disposition"), f'{l["area_m2"]} m²' if l.get("area_m2") else None] if x)
     where = l["city"] + (f' – {l["district"]}' if l.get("district") else "")
-    return (f'<a class="lcard" href="/nabidky/{E(l["slug"])}/" data-city="{E(l["city"])}" data-type="{E(l["type"])}" '
-            f'data-disp="{E(l.get("disposition") or "")}" data-rent="{int(l["rent_czk"])}">'
-            f'<div class="lphoto">{img}</div><div class="lbody"><span class="lwhere">{E(where)}</span>'
+    return (f'<a class="lcard{" done" if st == "rented" else ""}" href="/nabidky/{E(l["slug"])}/" data-city="{E(l["city"])}" data-type="{E(l["type"])}" '
+            f'data-disp="{E(l.get("disposition") or "")}" data-rent="{int(l.get("rent_czk") or 0)}">'
+            f'<div class="lphoto">{img}{ribbon}</div><div class="lbody"><span class="lwhere">{E(where)}</span>'
             f'<h3>{E(l["title"])}</h3><span class="lmeta">{E(l["type"])}{" · " + E(meta) if meta else ""}</span>'
-            f'<b class="lprice">{czk(l["rent_czk"])}<small> / měsíc</small></b></div></a>')
+            f'<b class="lprice">{rent_html(l)}</b></div></a>')
 
 def latest_block():
-    if not LISTINGS: return ""
+    shown = [l for l in LISTINGS if l.get("status") != "rented"][:3]
+    if not shown: return ""
     return ('<section id="nabidky"><div class="wrap"><div class="head"><div><span class="eyebrow">Aktuální nabídky</span><h2>Byty a domy k pronájmu.</h2></div>'
             '<p>Nemovitosti, které právě nabízíme v Karlovarském kraji.</p></div>'
-            f'<div class="lgrid">{"".join(card(l) for l in LISTINGS[:3])}</div>'
+            f'<div class="lgrid">{"".join(card(l) for l in shown)}</div>'
             '<p style="margin-top:28px"><a class="btn" href="/nabidky/">Všechny nabídky →</a></p></div></section>')
 
 def ref_card(r):
@@ -564,7 +574,7 @@ def realized_block():
             f'<div class="lgrid">{"".join(ref_card(r) for r in REFERENCES)}</div></div></section>')
 
 def city_block(city):
-    items = [l for l in LISTINGS if l["city"].lower() == city.lower()]
+    items = [l for l in LISTINGS if l["city"].lower() == city.lower() and l.get("status") != "rented"]
     if not items: return ""
     return (f'<section class="alt"><div class="wrap"><h2>Aktuální nabídky: {E(city)}</h2><div class="lgrid">{"".join(card(l) for l in items)}</div></div></section>')
 
@@ -609,7 +619,8 @@ def listing_page(l):
              ("Podlaží", l.get("floor")), ("Lokalita", where), ("Vybavení", FURNISHED.get(l.get("furnished"))),
              ("Energetická třída (PENB)", l.get("energy_class")), ("Dostupné od", short_date(l["available_from"]) if l.get("available_from") else "ihned / dle dohody")]
     facts = "".join(f"<tr><th>{E(k)}</th><td>{E(str(v))}</td></tr>" for k, v in facts if v)
-    money = [("Nájemné", czk(l["rent_czk"]) + " / měsíc")]
+    st = l.get("status", "active")
+    money = [("Nájemné", rent_label(l) + (" / měsíc" if l.get("rent_czk") else ""))]
     if l.get("fees_czk"): money.append(("Zálohy na služby a energie", czk(l["fees_czk"]) + " / měsíc"))
     if l.get("deposit_czk"): money.append(("Jistota (kauce)", czk(l["deposit_czk"])))
     money = "".join(f"<tr><th>{E(k)}</th><td>{E(v)}</td></tr>" for k, v in money)
@@ -623,7 +634,7 @@ def listing_page(l):
     else:
         gallery = f'<div class="gal"><div class="noimg big">{ICON["image"]}<span>Fotografie připravujeme</span></div></div>'
     intro_bits = [l["type"] + (f' {l["disposition"]}' if l.get("disposition") else ""), where]
-    short = f'{" · ".join(intro_bits)}. Nájemné {czk(l["rent_czk"])} měsíčně.'
+    short = f'{" · ".join(intro_bits)}. ' + (f'Nájemné {czk(l["rent_czk"])} měsíčně.' if l.get("rent_czk") else "Cenu sdělíme na dotaz.")
     captcha = f'<div class="cf-turnstile" data-sitekey="{E(TURNSTILE_SITE_KEY)}" data-language="cs" data-appearance="interaction-only"></div>' if TURNSTILE_SITE_KEY else ""
     inquiry = f'''<form class="form" id="zajem" data-zajemce novalidate>
 <h3>Mám zájem o prohlídku</h3><input type="hidden" name="nabidka_id" value="{E(l["id"])}"><input type="hidden" name="nabidka" value="{E(l["title"])}"><input type="hidden" name="nabidka_url" value="{E(url(path))}"><input type="hidden" name="kontakt" value="{E(name)}">
@@ -633,10 +644,14 @@ def listing_page(l):
 <div class="hp" aria-hidden="true"><label>Web<input name="web" tabindex="-1" autocomplete="off"></label></div>
 <label class="consent"><input type="checkbox" name="souhlas" required> <span>Přečetl(a) jsem si <a href="/ochrana-osobnich-udaju/">zásady ochrany osobních údajů</a>. Beru na vědomí, že mé údaje budou zpracovány za účelem vyřízení poptávky.</span></label>
 {captcha}<button class="btn" type="submit">Odeslat poptávku →</button><p class="msg" role="status" aria-live="polite"></p></form>'''
+    if st == "rented":
+        inquiry = f'''<div class="form"><h3>Tato nabídka je už pronajatá</h3><p>Podobnou nemovitost vám rádi najdeme. Zavolejte nám na <a href="tel:{tel}">{phone}</a>, nebo se podívejte na <a href="/nabidky/">aktuální nabídky</a>.</p></div>'''
+    elif st == "reserved":
+        inquiry = inquiry.replace("<h3>Mám zájem o prohlídku</h3>", "<h3>Nabídka je rezervovaná</h3><p class=\"hint\">Můžete se přesto ozvat. Zapíšeme vás jako náhradníka a dáme vědět, kdyby se rezervace uvolnila.</p>", 1)
     body = f'''<section style="padding:36px 0 84px"><div class="wrap">
 <p class="crumbs" style="color:var(--muted)"><a href="/">Pronájmy Západ</a> › <a href="/nabidky/">Nabídky</a> › {E(l["title"])}</p>
 <h1 style="font-size:clamp(1.8rem,3.6vw,2.7rem)">{E(l["title"])}</h1>
-<p style="color:var(--muted);font-size:1.05rem">{E(where)} · <b style="color:var(--navy)">{czk(l["rent_czk"])} / měsíc</b></p>
+<p style="color:var(--muted);font-size:1.05rem">{E(where)} · <b style="color:var(--navy)">{E(rent_label(l))}{" / měsíc" if l.get("rent_czk") else ""}</b>{f' <span class="stbadge {st}">{STATUS_LABEL[st]}</span>' if st in STATUS_LABEL else ""}</p>
 {gallery}
 <div class="dgrid"><div>
 <h2 style="font-size:1.6rem">Popis nemovitosti</h2>{desc_html or f"<p>{E(short)}</p>"}
@@ -651,8 +666,11 @@ def listing_page(l):
              "address": {"@type": "PostalAddress", "addressLocality": l["city"], "addressRegion": "Karlovarský kraj", "addressCountry": "CZ"}}
     if l.get("area_m2"): about["floorSize"] = {"@type": "QuantitativeValue", "value": l["area_m2"], "unitCode": "MTK"}
     if l.get("disposition"): about["description"] = f'Dispozice {l["disposition"]}'
-    offer = {"@type": "Offer", "price": l["rent_czk"], "priceCurrency": "CZK", "availability": "https://schema.org/InStock", "seller": {"@id": DOMAIN + "/#org"},
-             "priceSpecification": {"@type": "UnitPriceSpecification", "price": l["rent_czk"], "priceCurrency": "CZK", "unitCode": "MON", "unitText": "měsíc"}}
+    avail = {"active": "https://schema.org/InStock", "reserved": "https://schema.org/LimitedAvailability", "rented": "https://schema.org/SoldOut"}[st]
+    offer = {"@type": "Offer", "availability": avail, "seller": {"@id": DOMAIN + "/#org"}}
+    if l.get("rent_czk"):
+        offer.update(price=l["rent_czk"], priceCurrency="CZK",
+                     priceSpecification={"@type": "UnitPriceSpecification", "price": l["rent_czk"], "priceCurrency": "CZK", "unitCode": "MON", "unitText": "měsíc"})
     if l.get("available_from"): offer["availabilityStarts"] = l["available_from"][:10]
     listing = {"@type": "RealEstateListing", "@id": url(path) + "#listing", "url": url(path), "name": l["title"],
                "description": " ".join(desc_paras)[:500] or short, "inLanguage": "cs", "offers": offer, "about": about}
@@ -681,7 +699,7 @@ if __name__ == "__main__":
     css.write_text(re.sub(r'(url\()(/assets/[\w./-]+)(\))', _ver, css.read_text(encoding="utf-8")), encoding="utf-8")
     try:
         LISTINGS = load_listings()
-    except (softreal.FeedError, NotImplementedError) as e:
+    except softreal.FeedError as e:
         sys.exit(f"CHYBA: {e}\nBuild zastaven, hosting ponechá předchozí funkční verzi webu.")
     REFERENCES = load_references()
     home(); about_page(); place_pages(); privacy(); cookies_page(); not_found(); listings_page()

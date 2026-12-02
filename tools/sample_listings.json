@@ -26,7 +26,8 @@
   "published_at": "2026-10-20T08:00:00Z",
   "updated_at": "2026-10-20T08:00:00Z",
   "contact_name": "Soňa Petříková",
-  "contact_phone": "603 382 392"
+  "contact_phone": "603 382 392",
+  "status": "active"
  },
  {
   "id": "00000000-0000-4000-8000-000000000002",
@@ -54,6 +55,68 @@
   "published_at": "2026-10-18T08:00:00Z",
   "updated_at": "2026-10-18T08:00:00Z",
   "contact_name": "Vít Čirik",
-  "contact_phone": "776 686 776"
+  "contact_phone": "776 686 776",
+  "status": "reserved"
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000003",
+  "slug": "byt-3-1-ostrov-ukazka",
+  "title": "Byt 3+1 v Ostrově (ukázka, pronajato)",
+  "type": "Byt",
+  "disposition": "3+1",
+  "city": "Ostrov",
+  "district": null,
+  "area_m2": 54,
+  "floor": "3. patro",
+  "rent_czk": 15500,
+  "fees_czk": 3200,
+  "deposit_czk": 31000,
+  "available_from": "2026-12-01",
+  "furnished": "castecne",
+  "energy_class": "C",
+  "description": "UKÁZKOVÝ INZERÁT pro test šablony.\n\nSvětlý byt po rekonstrukci s balkonem.\n\nVýborná dostupnost MHD a občanské vybavenosti.",
+  "features": [
+   "Balkon",
+   "Sklep",
+   "Výtah",
+   "Internet"
+  ],
+  "photos": [],
+  "published_at": "2026-10-20T08:00:00Z",
+  "updated_at": "2026-10-20T08:00:00Z",
+  "contact_name": "Soňa Petříková",
+  "contact_phone": "603 382 392",
+  "status": "rented",
+  "rented_at": "2099-01-01T00:00:00Z"
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000004",
+  "slug": "garsonka-cheb-ukazka",
+  "title": "Garsonka v Chebu (ukázka, cena na dotaz)",
+  "type": "Byt",
+  "disposition": "Garsonka",
+  "city": "Cheb",
+  "district": null,
+  "area_m2": 24,
+  "floor": "3. patro",
+  "rent_czk": null,
+  "fees_czk": 3200,
+  "deposit_czk": 31000,
+  "available_from": "2026-12-01",
+  "furnished": "castecne",
+  "energy_class": "C",
+  "description": "UKÁZKOVÝ INZERÁT pro test šablony.\n\nSvětlý byt po rekonstrukci s balkonem.\n\nVýborná dostupnost MHD a občanské vybavenosti.",
+  "features": [
+   "Balkon",
+   "Sklep",
+   "Výtah",
+   "Internet"
+  ],
+  "photos": [],
+  "published_at": "2026-10-20T08:00:00Z",
+  "updated_at": "2026-10-20T08:00:00Z",
+  "contact_name": "Soňa Petříková",
+  "contact_phone": "603 382 392",
+  "status": "active"
  }
 ]

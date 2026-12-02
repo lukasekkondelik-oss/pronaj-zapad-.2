@@ -452,3 +452,6 @@ summary{display:flex}
 .dark a:not(.btn):hover{color:var(--gold-l)}
 .ptile:hover{color:#fff}
 .soc:hover{color:#fff}
+
+.stbadge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;background:var(--navy);color:var(--gold-l);vertical-align:middle}
+.stbadge.reserved{background:#7d6a46;color:#fff}
