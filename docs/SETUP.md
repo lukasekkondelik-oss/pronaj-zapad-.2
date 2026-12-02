@@ -69,7 +69,7 @@ Dashboard → Turnstile → Add site (doména webu). Získáte *Site Key* (veře
 | `MAKE_WEBHOOK_URL_ZAJEMCE` | jen funkce | webhook scénáře **A** (Mám zájem), volá ho `api/poptavka` |
 | `IP_SALT` | jen funkce | libovolný dlouhý náhodný řetězec |
 | `CRON_SECRET` | jen funkce | libovolný dlouhý náhodný řetězec, Vercel ho posílá cronu automaticky |
-| `PUBLIC_URL` | jen funkce | např. `https://pronajemzapad.cz` (odkaz v e-mailu) |
+| `PUBLIC_URL` | jen funkce | `https://pronajmyzapad.cz` (odkaz v e-mailu) |
 | `GA_MEASUREMENT_ID` | build | **volitelné**: Google Analytics 4 (G-XXXXXXX). Bez něj web nenastavuje žádné volitelné cookies a lišta se nezobrazuje. S ním se zapne cookie lišta a analytika se načte až po souhlasu. |
 | `SITE_INDEXABLE` | build | **Při spuštění nastavit na `1`.** Bez toho má každá stránka `noindex,nofollow`, aby se testovací kopie neindexovala. Po nastavení znovu nasadit. |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `SEZNAM_SITE_VERIFICATION` | build | volitelné: ověřovací značky vyhledávačů |

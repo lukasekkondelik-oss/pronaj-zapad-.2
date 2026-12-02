@@ -12,8 +12,8 @@ OUT = ROOT / "dist"
 STATIC = ROOT / "static"
 LISTINGS = []     # aktuální nabídky ze Softrealu
 REFERENCES = []   # realizované obchody (ručně, data/references.json)
-DOMAIN = "https://pronajemzapad.cz"          # TODO: nahradit skutečnou doménou
-PROJECT = "pronajemzapad"                    # identifikátor webu v poptávkách (systém bude sdílený s dalšími weby)
+DOMAIN = "https://pronajmyzapad.cz"          # ostrá doména webu (rozhodnuto 2. 12. 2026)
+PROJECT = "pronajemzapad"                    # interní identifikátor webu v poptávkách (nesouvisí s doménou, neměnit kvůli stávajícím řádkům v tabulce) (systém bude sdílený s dalšími weby)
 GA_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()                   # volitelná analytika; prázdné = bez analytiky a bez cookie lišty
 if GA_ID and not re.fullmatch(r"G-[A-Z0-9]{4,20}", GA_ID):
     print("VAROVÁNÍ: GA_MEASUREMENT_ID nemá platný tvar (G-XXXXXXX), analytika se nezapne."); GA_ID = ""

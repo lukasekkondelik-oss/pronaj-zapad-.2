@@ -15,7 +15,7 @@ web Pronájmy Západ je technicky hotový a běží v testovacím provozu. Aby �
 3. **Texty a fakta k lokalitám** (Karlovy Vary, Chodov, Cheb, Sokolov, Mariánské Lázně, Ostrov): 2–3 věty o tom, co pronajímatele v dané lokalitě zajímá (poptávka, typičtí nájemníci, rozmezí nájemného, které lokality se pronajímají nejlépe).
 4. **Logo** ve vektoru (SVG/PDF) nebo ve vysokém rozlišení a **fotografii makléřky** (volitelně).
 5. **Potvrzení údajů:** DIČ (CZ10799796), adresa sídla (ve výpisu je V. Meerwalda 57/8, na webu uvádíme Majakovského 707/29), telefony a e-mail pro poptávky.
-6. **Doména.** Souhlas s koupí domény (návrh: pronajemzapad.cz) a s tím, kdo ji bude platit a na koho bude registrovaná.
+6. **Doména.** Doména webu je pronajmyzapad.cz. Potvrďte, kdo ji bude platit a na koho bude registrovaná.
 7. **Kdo bude přijímat poptávky.** Všechny poptávky a podklady chodí na alfaestate@alfaestate.info. Potvrďte, že tuto schránku někdo pravidelně čte.
 8. **Zásady ochrany osobních údajů.** Vyjděte z vašich stávajících, na webu jsou upravené podle toho, jak web funguje. Doporučuji, aby je prošel váš právník (viz příloha GDPR).
 
