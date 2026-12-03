@@ -594,7 +594,7 @@ def listings_page():
 <p class="empty" data-empty hidden>Pro zvolený filtr nic nemáme. Zkuste ho upravit, nebo nám zavolejte na <a href="tel:+420603382392">603 382 392</a>.</p>'''
     else:
         inner = '<div class="note" style="max-width:640px"><b>Aktuálně nemáme žádné volné nabídky.</b> Hledáte byt nebo dům v Karlovarském kraji? Zavolejte nám na <a href="tel:+420603382392">603 382 392</a> nebo napište na <a href="mailto:alfaestate@alfaestate.cz">alfaestate@alfaestate.cz</a>. Nové nabídky přibývají průběžně.</div>'
-    body = f'''<section class="hero dark" style="padding:56px 0 64px">{SKYLINE}<div class="wrap">
+    body = f'''<section class="hero hero-video hero-sub dark"><video class="hero-bg" muted loop playsinline preload="none" poster="/assets/video/hero-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture data-webm="/assets/video/hero.webm" data-mp4="/assets/video/hero.mp4"></video><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
 <p class="crumbs"><a href="/">Pronájmy Západ</a> › Nabídky</p>
 <h1 style="font-size:clamp(2rem,4.4vw,3.2rem);max-width:22ch">Nabídky pronájmu v Karlovarském kraji</h1>
 <p class="lead">Aktuální byty a domy k pronájmu. Ke každé nabídce rádi domluvíme prohlídku.</p></div></section>
