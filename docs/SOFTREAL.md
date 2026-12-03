@@ -7,7 +7,7 @@ Návod dodavatele je v `docs/softreal-navod-od-dodavatele.md`.
 ## Jak to funguje
 Podle novějšího návodu `docs/softreal-navod-web-exporter.md` (z `https://s2.system.softreal.cz/alfa/softreal/publicExportNemovitosti/guide`):
 1. Makléřka v Softrealu vystaví nabídku na web (nebo ji změní).
-2. Softreal zavolá `GET https://pronajmyzapad.cz/api/softreal?system=…&channel_id=…&secret=…&softrealAction=add|delete|list&id=…`.
+2. Softreal zavolá `GET https://pronajmyzapad.cz/api/softreal/?system=…&channel_id=…&secret=…&softrealAction=add|delete|list&id=…`. **Adresa musí končit lomítkem** (`/api/softreal/`): bez lomítka Vercel odpoví přesměrováním 308 a Softreal ho nemusí následovat.
    **Adresu instance (`system`, base64) i číslo webu (`channel_id`) posílá v každém volání**, na webu se nastavuje jen heslo.
 3. `lib/softreal.js` ověří heslo (jako první), zamkne nabídku, **nejdřív stáhne všechno** (detail, makléře, nové fotky) a teprve potom přepíše uloženou
    nabídku v Supabase, takže při chybě zůstane stará verze. Fotky se stahují po čtyřech najednou, zmenší se (velká 1600 px, miniatura 640 px, přes `sharp`) a uloží do
