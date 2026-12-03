@@ -295,7 +295,7 @@ def home():
 <span class="eyebrow">Pronájmy Západ · ALFA ESTATE, Karlovy Vary</span>
 <h1 id="h1">Pronajměte byt nebo dům v Karlovarském kraji. Zbytek vyřídíme my.</h1>
 <p class="lead">Zveřejnění nabídky je zdarma. Fotky, prohlídky a nájemní smlouvu si přidáte, když je budete chtít, a cenu vám řekneme předem.</p>
-<div class="cta"><a class="btn" href="#formular">Vložit nemovitost</a><a class="btn ghost" href="tel:+420603382392">Zavolat Soně: 603 382 392</a></div>
+<div class="cta"><a class="btn" href="#formular">Vložit nemovitost</a><a class="btn ghost" href="tel:+420603382392">Zavolejte nám: 603 382 392</a></div>
 </div></section>
 <div class="proof"><div class="wrap"><dl>
 <div><dt>16+ let</dt><dd>praxe v Karlovarském kraji</dd></div>
