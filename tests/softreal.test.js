@@ -96,14 +96,14 @@ test('stav podle sr_status: 0/5/6 zobrazit, 1 rezervace, 3 pronajato, 2 a 4 skr�
   assert.equal(sr.stateOf({ sr_extra_info: '0' }), 'active'); assert.equal(sr.stateOf({}), 'active');
 });
 
-test('heslo: špatné, prázdné i chybějící vrátí 401 jako první, nic se nezapíše ani nestáhne', async () => {
+test('heslo: špatné, prázdné i chybějící vrátí 403 jako první, nic se nezapíše ani nestáhne', async () => {
   publish('14811');
-  for (const secret of ['špatné', '', undefined]) assert.equal((await call({ softrealAction: 'add', id: '14811', secret })).status, 401);
-  assert.equal((await call({ softrealAction: 'list', secret: 'špatné' })).status, 401);
-  assert.equal((await call({ softrealAction: 'add', id: '14811', secret: SECRET.slice(0, -1) })).status, 401);
+  for (const secret of ['špatné', '', undefined]) assert.equal((await call({ softrealAction: 'add', id: '14811', secret })).status, 403);
+  assert.equal((await call({ softrealAction: 'list', secret: 'špatné' })).status, 403);
+  assert.equal((await call({ softrealAction: 'add', id: '14811', secret: SECRET.slice(0, -1) })).status, 403);
   assert.equal(mock.tables.listings.length, 0); assert.equal(mock.softreal.calls.length, 0);
   const keep = process.env.SOFTREAL_SECRET; delete process.env.SOFTREAL_SECRET;
-  try { assert.equal((await call({ softrealAction: 'list', secret: 'cokoli' })).status, 401, 'bez nastaveného hesla se odmítnou všechna volání'); }
+  try { assert.equal((await call({ softrealAction: 'list', secret: 'cokoli' })).status, 403, 'bez nastaveného hesla se odmítnou všechna volání'); }
   finally { process.env.SOFTREAL_SECRET = keep; }
 });
 
@@ -134,7 +134,7 @@ test('add: uloží nabídku a fotky, odpoví {"ok":true,"url"}, adresu a channel
   assert.equal(mock.deploys.length, 1);
   const q = mock.softreal.queries.join('\n');
   assert.match(q, /\/alfa\/softreal\/publicExportNemovitosti\/detail\?wp=1&nocache=1&channel_id=1002&export_id=14811/);   // část za doménou se zachová
-  assert.match(q, /users_detail\?wp=1&export_id=5/); assert.match(q, /file\?raw=1&export_id=14811img1/);
+  assert.match(q, /users_detail\?wp=1&channel_id=1002&export_id=5/); assert.match(q, /file\?wp=1&channel_id=1002&export_id=14811img1&raw=1/);
   assert.ok(!JSON.stringify(row).includes('Tajná'), 'ulice nesmí do veřejných dat');
   assert.equal(mock.tables.listing_raw.length, 1);
 });
@@ -211,11 +211,11 @@ test('stavy: rezervace, pronajato (s datem), archiv skryje; delete nabídku skry
   publish('1'); await add('1'); assert.equal(listing('1').state, 'active', 'po delete jde nabídka vystavit znovu');
 });
 
-test('list: {"list":["1234"]} jen nabídky ze Softrealu, ne skryté; při chybě HTTP 500 a ne neúplný seznam', async () => {
+test('list: {"list":[{"softreal_id":1234}]} jen nabídky ze Softrealu, ne skryté; při chybě HTTP 500 a ne neúplný seznam', async () => {
   publish('1'); publish('2'); await add('1'); await add('2'); await call({ softrealAction: 'delete', id: '2' });
   const r = await call({ softrealAction: 'list' });
-  assert.equal(r.status, 200); assert.deepEqual(r.body, { list: ['1'] });
-  mock.tables.listings.length = 0; assert.deepEqual((await call({ softrealAction: 'list' })).body, { list: [] });
+  assert.equal(r.status, 200); assert.deepEqual(r.body, { ok: true, message: 'OK', list: [{ softreal_id: 1 }] });
+  mock.tables.listings.length = 0; assert.deepEqual((await call({ softrealAction: 'list' })).body, { ok: true, message: 'OK', list: [] });
   mock.softreal.dbDown = true; const bad = await call({ softrealAction: 'list' });
   assert.equal(bad.status, 500); assert.ok(bad.body.error && !bad.body.list);
 });

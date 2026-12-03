@@ -7,7 +7,7 @@ Návod dodavatele je v `docs/softreal-navod-od-dodavatele.md`.
 ## Jak to funguje
 Podle novějšího návodu `docs/softreal-navod-web-exporter.md` (z `https://s2.system.softreal.cz/alfa/softreal/publicExportNemovitosti/guide`):
 1. Makléřka v Softrealu vystaví nabídku na web (nebo ji změní).
-2. Softreal zavolá `GET https://pronajmyzapad.cz/api/softreal/?system=…&channel_id=…&secret=…&softrealAction=add|delete|list&id=…`. **Adresa musí končit lomítkem** (`/api/softreal/`): bez lomítka Vercel odpoví přesměrováním 308 a Softreal ho nemusí následovat.
+2. Softreal zavolá `GET https://pronajmyzapad.cz/api/softreal?system=…&channel_id=…&secret=…&softrealAction=add|delete|list&id=…`. Adresu stačí zadat s lomítkem i bez: Softreal koncové lomítko odřízne a sleduje přesměrování (Vercel `/api/softreal` přesměruje na `/api/softreal/`).
    **Adresu instance (`system`, base64) i číslo webu (`channel_id`) posílá v každém volání**, na webu se nastavuje jen heslo.
 3. `lib/softreal.js` ověří heslo (jako první), zamkne nabídku, **nejdřív stáhne všechno** (detail, makléře, nové fotky) a teprve potom přepíše uloženou
    nabídku v Supabase, takže při chybě zůstane stará verze. Fotky se stahují po čtyřech najednou, zmenší se (velká 1600 px, miniatura 640 px, přes `sharp`) a uloží do
@@ -25,8 +25,8 @@ Softreal ─GET─► /api/softreal ─► Supabase (listings, listing_raw, list
 |---|---|
 | `add` | `{"ok":true,"url":"https://pronajmyzapad.cz/nabidky/<slug>/"}`; nabídka na web nepatří (prodej, projekt, budova, zahraničí, jiný druh): `{"ok":true,"silent":true}` a případná stará nabídka se skryje |
 | `delete` | `{"ok":true}`, i když nabídku neznáme; nabídka se skryje, fotky a syrová data se smažou |
-| `list` | `{"list":["1234","1235"]}`, jen nabídky ze Softrealu; při chybě HTTP 500, nikdy neúplný seznam |
-| chyba | 401 špatné heslo (kontroluje se jako první, i když není nastavené), 400 chybný požadavek nebo adresa mimo softreal.cz, 422 chyba v nabídce, 502 Softreal nejde stahovat nebo zpracování trvá příliš dlouho, 503 nabídku právě zpracováváme, 500 chyba webu |
+| `list` | `{"ok":true,"message":"OK","list":[{"softreal_id":1234},{"softreal_id":1235}]}`, jen nabídky ze Softrealu; při chybě HTTP 500, nikdy neúplný seznam |
+| chyba | 403 špatné heslo (kontroluje se jako první, i když není nastavené), 400 chybný požadavek nebo adresa mimo softreal.cz, 422 chyba v nabídce, 502 Softreal nejde stahovat nebo zpracování trvá příliš dlouho, 503 nabídku právě zpracováváme, 500 chyba webu |
 
 Softreal volá webhook synchronně po balíčcích (zhruba 4 nabídky každé 2 minuty, při prázdné frontě do 2 minut). Při chybě export sám znovu nespustí, makléřka musí nabídku vystavit znovu.
 Archivace nebo změna stavu: nejdřív přijde `delete`, a pokud makléřka exportuje pronajatou, rezervovanou nebo prodanou nabídku, přijde `add` se stavem.
