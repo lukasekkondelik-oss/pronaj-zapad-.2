@@ -98,7 +98,7 @@ function detailXml(o) {
 <bus_type_id>${o.bus === undefined ? 2 : o.bus}</bus_type_id><main_category_id>${o.cat === undefined ? 4 : o.cat}</main_category_id>
 <price>${o.price === undefined ? 15000 : o.price}</price><price_currency_id>${o.cur || 1}</price_currency_id><price_unit_id>${o.unit || 3}</price_unit_id><price_note>${e(o.priceNote || '')}</price_note>
 <caption>${e(o.caption || 'Pronájem bytu 2+kk, 54 m²')}</caption><public_description>${e(o.desc || 'Světlý byt.<br>Balkon.')}</public_description>
-<location>${e(o.city === undefined ? 'Karlovy Vary' : o.city)}</location><city_part>${e(o.part || 'Drahovice')}</city_part><street>Tajná 1</street><last_refresh_time>20261202101500</last_refresh_time>
+<location>${e(o.city === undefined ? 'Karlovy Vary' : o.city)}</location><region>${e(o.region || 'Karlovy Vary')}</region><city_part>${e(o.part || 'Drahovice')}</city_part><street>Tajná 1</street><last_refresh_time>20261202101500</last_refresh_time>
 <xitems><data>${xi}</data></xitems><checkboxes><data>${cb}</data></checkboxes><images><data>${im}</data></images><videos><data></data></videos>
 </row></data></database>`;
 }

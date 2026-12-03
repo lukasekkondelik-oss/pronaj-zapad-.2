@@ -11,6 +11,18 @@ def row(i, state="active", **data):
 
 
 class T(unittest.TestCase):
+    def test_lokalita_podle_okresu(self):
+        import importlib, os
+        os.environ.setdefault("USE_SAMPLE", "1")
+        b = importlib.import_module("build")
+        self.assertEqual(b.place_of(dict(city="Horní Slavkov", okres="Sokolov")), "Sokolov")
+        self.assertEqual(b.place_of(dict(city="Chodov", okres="Sokolov")), "Chodov")            # vlastní stránka má přednost
+        self.assertEqual(b.place_of(dict(city="Ostrov", okres="Karlovy Vary")), "Ostrov")
+        self.assertEqual(b.place_of(dict(city="Aš", okres="Cheb")), "Cheb")
+        self.assertEqual(b.place_of(dict(city="Nejdek", okres="okres Karlovy Vary")), "Karlovy Vary")
+        self.assertEqual(b.place_of(dict(city="Plzeň", okres="Plzeň-město")), "Plzeň")          # mimo kraj zůstane obec
+        self.assertEqual(b.place_of(dict(city="Horní Slavkov")), "Horní Slavkov")               # starší záznam bez okresu
+
     def test_pronajate_zmizi_po_lhute(self):
         old = row(1, "rented"); old["rented_at"] = "2026-10-01T00:00:00Z"            # 62 dní
         new = row(2, "rented"); new["rented_at"] = "2026-11-20T00:00:00Z"            # 12 dní

@@ -127,6 +127,7 @@ test('add: uloží nabídku a fotky, odpoví {"ok":true,"url"}, adresu a channel
   const row = listing('14811');
   assert.equal(row.state, 'active'); assert.equal(row.slug, 'pronajem-bytu-2-kk-54-m2-14811');
   assert.equal(r.body.url, `https://pronajmyzapad.cz/nabidky/${row.slug}/`);
+  assert.equal(row.data.okres, 'Karlovy Vary', 'okres se uloží pro zařazení obce k nejbližšímu městu');
   assert.equal(row.photos.length, 2);
   assert.match(row.photos[0].url, /\/storage\/v1\/object\/public\/listing-photos\/14811\/001-[0-9a-f]{8}\.jpg$/);
   assert.match(row.photos[0].thumb, /-t\.jpg$/); assert.equal(row.photos[0].alt, 'Foto 1');

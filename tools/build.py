@@ -3,7 +3,7 @@
 
 Změna domény, kontaktů nebo textů = úprava konstant níže a nové spuštění.
 """
-import json, html, pathlib, datetime, os, re, shutil, sys
+import json, html, pathlib, datetime, os, re, shutil, sys, unicodedata
 import softreal
 import legal
 
@@ -544,7 +544,7 @@ def card(l):
     ribbon = f'<span class="ribbon">{STATUS_LABEL[st]}</span>' if st in STATUS_LABEL else ""
     meta = " · ".join(x for x in [l.get("disposition"), f'{l["area_m2"]} m²' if l.get("area_m2") else None] if x)
     where = l["city"] + (f' – {l["district"]}' if l.get("district") else "")
-    return (f'<a class="lcard{" done" if st == "rented" else ""}" href="/nabidky/{E(l["slug"])}/" data-city="{E(l["city"])}" data-type="{E(l["type"])}" '
+    return (f'<a class="lcard{" done" if st == "rented" else ""}" href="/nabidky/{E(l["slug"])}/" data-city="{E(l["place"])}" data-type="{E(l["type"])}" '
             f'data-disp="{E(l.get("disposition") or "")}" data-rent="{int(l.get("rent_czk") or 0)}">'
             f'<div class="lphoto">{img}{ribbon}</div><div class="lbody"><span class="lwhere">{E(where)}</span>'
             f'<h3>{E(l["title"])}</h3><span class="lmeta">{E(l["type"])}{" · " + E(meta) if meta else ""}</span>'
@@ -574,13 +574,13 @@ def realized_block():
             f'<div class="lgrid">{"".join(ref_card(r) for r in REFERENCES)}</div></div></section>')
 
 def city_block(city):
-    items = [l for l in LISTINGS if l["city"].lower() == city.lower() and l.get("status") != "rented"]
+    items = [l for l in LISTINGS if l["place"].lower() == city.lower() and l.get("status") != "rented"]
     if not items: return ""
     return (f'<section class="alt"><div class="wrap"><h2>Aktuální nabídky: {E(city)}</h2><div class="lgrid">{"".join(card(l) for l in items)}</div></div></section>')
 
 def listings_page():
     path = "/nabidky/"
-    cities = sorted({l["city"] for l in LISTINGS}); types = sorted({l["type"] for l in LISTINGS})
+    cities = sorted({l["place"] for l in LISTINGS}); types = sorted({l["type"] for l in LISTINGS})
     disps = sorted({l["disposition"] for l in LISTINGS if l.get("disposition")})
     opt = lambda xs, ph: f'<option value="">{ph}</option>' + "".join(f'<option>{E(x)}</option>' for x in xs)
     if LISTINGS:
@@ -688,6 +688,22 @@ def admin_config():
     d = OUT / "admin"; d.mkdir(parents=True, exist_ok=True)
     (d / "config.js").write_text("window.PZ_CONFIG = " + json.dumps({"url": SUPABASE_URL, "anonKey": SUPABASE_ANON_KEY}) + ";\n", encoding="utf-8")
 
+OKRES_PLACE = (("sokolov", "Sokolov"), ("cheb", "Cheb"), ("karlovy vary", "Karlovy Vary"))
+
+
+def place_of(l):
+    """Lokalita pro filtr a stránky měst. Obec, která má vlastní stránku (Chodov, Ostrov, Mariánské Lázně ...), zůstane sama;
+    ostatní obce (např. Horní Slavkov) se přiřadí podle okresu k Sokolovu, Chebu nebo Karlovým Varům."""
+    own = {slugify(p["name"]): p["name"] for p in PLACES.values()}
+    if slugify(l["city"]) in own:
+        return own[slugify(l["city"])]
+    okres = slugify(l.get("okres") or "").replace("-", " ")
+    for key, name in OKRES_PLACE:
+        if key and okres.endswith(key):
+            return name
+    return l["city"]
+
+
 def slugify(t):
     t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
@@ -699,6 +715,7 @@ if __name__ == "__main__":
     css.write_text(re.sub(r'(url\()(/assets/[\w./-]+)(\))', _ver, css.read_text(encoding="utf-8")), encoding="utf-8")
     try:
         LISTINGS = load_listings()
+        for _l in LISTINGS: _l["place"] = place_of(_l)
     except softreal.FeedError as e:
         sys.exit(f"CHYBA: {e}\nBuild zastaven, hosting ponechá předchozí funkční verzi webu.")
     REFERENCES = load_references()
