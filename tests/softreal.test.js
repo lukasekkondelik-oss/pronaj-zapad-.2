@@ -55,12 +55,12 @@ test('XML parser: entity, CDATA, opakované značky, chyby', () => {
 });
 
 test('mapování: byt k pronájmu podle polí z návodu (sr_*, _name, 1 = ano, -1 = ne)', () => {
-  const m = mapped({ xitems: [['sr_flat_kind', 3], ['sr_flat_kind_name', '2+kk'], ['sr_usable_area', 61], ['sr_floor_number', 3], ['sr_floors', 5], ['furnished', 3], ['ready_date', '2026-12-15'],
+  const m = mapped({ xitems: [['sr_flat_kind', 3], ['sr_flat_kind_name', '2+kk'], ['sr_usable_area', 61], ['sr_floor_number', 3], ['sr_floors', 5], ['furnished', 3], ['ready_date', '2099-12-15'],
     ['energy_efficiency_rating', 3], ['energy_efficiency_rating_name', 'C - Úsporná'], ['sr_balcony', 1], ['sr_cellar', -1], ['sr_lift', 1], ['sr_pool', 0], ['sr_status', 0]] },
   { degree: 'Ing.', firstname: 'Vít', surname: 'Čirik', phone_main: '776 686 776', is_valid: '1' });
   assert.equal(m.state, 'active');
   assert.deepEqual([m.data.type, m.data.disposition, m.data.area_m2, m.data.rent_czk, m.data.floor], ['Byt', '2+kk', 61, 15000, '3 z 5']);
-  assert.deepEqual([m.data.furnished, m.data.energy_class, m.data.available_from], ['castecne', 'C', '2026-12-15']);
+  assert.deepEqual([m.data.furnished, m.data.energy_class, m.data.available_from], ['castecne', 'C', '2099-12-15']);
   assert.deepEqual(m.data.features, ['Balkon', 'Výtah'], '-1 a 0 se nesmí ukázat jako ano');
   assert.deepEqual([m.data.contact_name, m.data.contact_phone], ['Ing. Vít Čirik', '776 686 776']);
 });
@@ -118,6 +118,13 @@ test('adresa Softrealu (system): jen https na softreal.cz, celá doména, bez p�
   assert.equal(sr.softrealBase(b64('https://softreal.cz')), 'https://softreal.cz');
   assert.equal(sr.softrealBase(SYSTEM.replace(/\+/g, ' ')), 'https://s2.system.softreal.cz/alfa', 'mezera z „+“ se opraví');
   assert.equal(mock.softreal.calls.length, 0);
+});
+
+test('mapování podle skutečné nabídky: plocha z celkové (ne užitné), datum v minulosti nebo s překlepem v roce se nezobrazí', () => {
+  const m = mapped({ xitems: [['sr_floor_area', 53], ['sr_usable_area', 49], ['ready_date', '2024-10-24']] });
+  assert.equal(m.data.area_m2, 53); assert.equal(m.data.available_from, null);
+  assert.equal(mapped({ xitems: [['ready_date', '0026-12-11']] }).data.available_from, null);
+  assert.equal(mapped({ xitems: [['sr_usable_area', 49]] }).data.area_m2, 49, 'bez celkové plochy se použije užitná');
 });
 
 test('add: uloží nabídku a fotky, odpoví {"ok":true,"url"}, adresu a channel_id opíše do stažení, sestavení webu se spustí', async () => {
