@@ -36,6 +36,7 @@ p{margin:0 0 1em}
 .nav{display:flex;align-items:center;gap:26px}
 .nav a{color:#e8e2d3;text-decoration:none;font-size:.92rem}
 .nav a:hover{color:var(--gold-l)}
+.nav a.btn,.nav a.btn:hover,.nav a.btn:focus-visible{color:var(--navy)}
 .nav .btn{color:var(--navy)}
 .burger{display:none;background:none;border:1px solid rgba(179,155,114,.5);color:#fff;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
 
