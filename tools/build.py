@@ -543,7 +543,7 @@ def card(l):
            else f'<div class="noimg">{ICON["image"]}</div>')
     ribbon = f'<span class="ribbon">{STATUS_LABEL[st]}</span>' if st in STATUS_LABEL else ""
     meta = " · ".join(x for x in [l.get("disposition"), f'{l["area_m2"]} m²' if l.get("area_m2") else None] if x)
-    where = l["city"] + (f' – {l["district"]}' if l.get("district") else "")
+    where = l["city"] + (f' – {l["district"]}' if l.get("district") and l["district"].lower() != l["city"].lower() else "")
     return (f'<a class="lcard{" done" if st == "rented" else ""}" href="/nabidky/{E(l["slug"])}/" data-city="{E(l["place"])}" data-type="{E(l["type"])}" '
             f'data-disp="{E(l.get("disposition") or "")}" data-rent="{int(l.get("rent_czk") or 0)}">'
             f'<div class="lphoto">{img}{ribbon}</div><div class="lbody"><span class="lwhere">{E(where)}</span>'
@@ -614,7 +614,7 @@ def listing_page(l):
     name, phone, tel = CONTACTS["sona"]
     if l.get("contact_name") and l.get("contact_phone"):
         name, phone, tel = l["contact_name"], l["contact_phone"], "+420" + re.sub(r"\D", "", l["contact_phone"])[-9:]
-    where = l["city"] + (f' – {l["district"]}' if l.get("district") else "")
+    where = l["city"] + (f' – {l["district"]}' if l.get("district") and l["district"].lower() != l["city"].lower() else "")
     facts = [("Typ", l["type"]), ("Dispozice", l.get("disposition")), ("Plocha", f'{l["area_m2"]} m²' if l.get("area_m2") else None),
              ("Podlaží", l.get("floor")), ("Lokalita", where), ("Vybavení", FURNISHED.get(l.get("furnished"))),
              ("Energetická třída (PENB)", l.get("energy_class")), ("Dostupné od", short_date(l["available_from"]) if l.get("available_from") else "ihned / dle dohody")]
@@ -680,7 +680,7 @@ def listing_page(l):
       {"@type": "WebPage", "@id": url(path) + "#webpage", "url": url(path), "name": l["title"], "isPartOf": {"@id": DOMAIN + "/#website"}, "inLanguage": "cs", "dateModified": (l.get("updated_at") or TODAY)[:10], "mainEntity": {"@id": url(path) + "#listing"}},
       {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pronájmy Západ", "item": DOMAIN + "/"}, {"@type": "ListItem", "position": 2, "name": "Nabídky", "item": url("/nabidky/")}, {"@type": "ListItem", "position": 3, "name": l["title"], "item": url(path)}]}]
     desc = f'{short} {desc_paras[0][:120] if desc_paras else ""}'.strip()
-    h = page(path, f'{l["title"]} | Pronájem {l["city"]}', desc[:300], body, graph)
+    h = page(path, f'{l["title"]} | ' + ('Pronájmy Západ' if l['city'].lower() in l['title'].lower() else f'Pronájem {l["city"]}'), desc[:300], body, graph)
     if absimgs: h = h.replace(f'<meta property="og:image" content="{DOMAIN}/assets/og.png">', f'<meta property="og:image" content="{E(absimgs[0])}">')
     write(path, h)
 
