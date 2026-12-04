@@ -80,7 +80,7 @@ FAQ = [
 
 PLACES = {
  "karlovy-vary": dict(name="Karlovy Vary", loc="v Karlových Varech", short="Kancelář máme v Rybářích.", sub="Kancelář máme v Rybářích. Čtvrti jako Drahovice, Tuhnice nebo Stará Role známe z praxe.",
-   title="Pronájem bytu a domu v Karlových Varech pro majitele",
+   title="Pronájem bytu a domu v Karlových Varech",
    desc="Pronajímáte byt nebo dům v Karlových Varech? Zveřejnění nabídky zdarma, pomoc s fotkami, prohlídkami i nájemní smlouvou. Místní realitní kancelář ALFA ESTATE.",
    intro="Karlovy Vary jsou naší domovskou adresou. Kancelář máme v Rybářích a trh v okolí známe z každodenní praxe. Pomůžeme vám nastavit nájemné, připravit nabídku a najít vhodného nájemníka.",
    body=["Poptávka v lázeňském městě má svá specifika: různé čtvrti (Rybáře, Drahovice, Tuhnice, Doubí, Dvory, Stará Role a další) oslovují odlišné zájemce a podle toho je třeba nemovitost prezentovat. Hned na začátku s vámi proto probereme, komu je váš byt nebo dům nejvíc určen.",
@@ -605,7 +605,7 @@ def listings_page():
       {"@type": ["CollectionPage"], "@id": url(path) + "#webpage", "url": url(path), "name": "Nabídky pronájmu v Karlovarském kraji", "isPartOf": {"@id": DOMAIN + "/#website"}, "inLanguage": "cs", "dateModified": TODAY},
       {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pronájmy Západ", "item": DOMAIN + "/"}, {"@type": "ListItem", "position": 2, "name": "Nabídky", "item": url(path)}]},
       {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": url(f"/nabidky/{l['slug']}/"), "name": l["title"]} for i, l in enumerate(LISTINGS)]}]
-    write(path, page(path, "Nabídky pronájmu bytů a domů v Karlovarském kraji | Pronájmy Západ",
+    write(path, page(path, "Pronájem bytů a domů v Karlovarském kraji | Pronájmy Západ",
         "Aktuální nabídky pronájmu bytů a domů v Karlovarském kraji: Karlovy Vary, Cheb, Sokolov, Mariánské Lázně a okolí. Prohlídky domluvíme rychle.", body, graph))
 
 def listing_page(l):
