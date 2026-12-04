@@ -17,6 +17,7 @@ PROJECT = "pronajemzapad"                    # interní identifikátor webu v po
 GA_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()                   # volitelná analytika; prázdné = bez analytiky a bez cookie lišty
 if GA_ID and not re.fullmatch(r"G-[A-Z0-9]{4,20}", GA_ID):
     print("VAROVÁNÍ: GA_MEASUREMENT_ID nemá platný tvar (G-XXXXXXX), analytika se nezapne."); GA_ID = ""
+VERCEL_ANALYTICS = os.environ.get("VERCEL_ANALYTICS", "1") != "0"           # Vercel Web Analytics: bez cookies, bez souhlasové lišty; vypnout VERCEL_ANALYTICS=0
 CONSENT_ON = bool(GA_ID)                                                  # lišta se souhlasem se zapíná jen když existuje volitelný nástroj
 # ověření vlastnictví webu ve vyhledávačích (volitelné; prázdné = značka se nevypíše)
 GOOGLE_VERIFY = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
@@ -225,6 +226,8 @@ def page(path, title, desc, body, graph, og_title=None):
     has_form = "data-podklady" in body or "data-zajemce" in body
     podklady_js = '<script src="/assets/podklady.js" defer></script>' if has_form else ""
     consent_js = ('<script>window.PZ_CONSENT_CFG=' + json.dumps({"ga": GA_ID}) + ';</script><script src="/assets/consent.js" defer></script>') if CONSENT_ON else ""
+    va_js = '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>' if VERCEL_ANALYTICS else ""
+    consent_js += va_js
     turnstile_js = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' if (has_form and TURNSTILE_SITE_KEY) else ""
     verify = "".join(f'<meta name="{n}" content="{E(v)}">' for n, v in (("google-site-verification", GOOGLE_VERIFY), ("msvalidate.01", BING_VERIFY), ("seznam-wmt", SEZNAM_VERIFY)) if v)
     if "data-zajemce" in body:

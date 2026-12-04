@@ -30,7 +30,7 @@ def privacy_html(co, e):
 <tr><td><b>Poskytnutí realitních služeb</b></td><td>Údaje nezbytné pro zprostředkování prodeje, koupě nebo pronájmu nemovitosti.</td><td>Plnění smlouvy. Zákonné povinnosti, zejména účetní a daňové (právní povinnost).</td><td>Po dobu trvání smlouvy a po dobu stanovenou právními předpisy.</td></tr>
 <tr><td><b>Ochrana formulářů před zneužitím</b></td><td>Ověření Cloudflare Turnstile, nevratný otisk (hash) IP adresy, čas odeslání.</td><td>Ochrana webu před spamem a zneužitím. Právní základ: oprávněný zájem na zabezpečení služby (čl. 6 odst. 1 písm. f).</td><td>Otisk IP adresy 1 den. Provozní záznamy hostingu krátkodobě podle nastavení poskytovatele.</td></tr>
 <tr><td><b>Návštěva webu</b></td><td>Technické údaje (IP adresa, typ prohlížeče, čas přístupu), které zpracovává hosting při doručení stránky.</td><td>Provoz a bezpečnost webu. Právní základ: oprávněný zájem (čl. 6 odst. 1 písm. f).</td><td>Krátkodobě v provozních záznamech.</td></tr>
-<tr><td><b>Analýza návštěvnosti</b></td><td>Cookies, viz <a href="/cookies/">zásady používání cookies</a>.</td><td>Tento web analytiku v tuto chvíli nepoužívá. Pokud ji zavedeme, bude to pouze na základě vašeho souhlasu (cookies).</td><td>Podle zásad cookies, souhlas lze kdykoli odvolat.</td></tr>
+<tr><td><b>Analýza návštěvnosti</b></td><td>Cookies, viz <a href="/cookies/">zásady používání cookies</a>.</td><td>Měříme anonymní návštěvnost službou Vercel Web Analytics. Nepoužívá cookies, neukládá nic do vašeho zařízení a nesleduje vás napříč weby. Případné cookies třetích stran bychom zavedli jen na základě vašeho souhlasu.</td><td>Podle zásad cookies, souhlas lze kdykoli odvolat.</td></tr>
 </tbody></table></div>
 <p>Osobní údaje uchováváme pouze po dobu nezbytně nutnou k naplnění uvedených účelů, nejdéle po dobu stanovenou právními předpisy. Údaje z formulářů nám poskytujete dobrovolně, bez jména, telefonu a e-mailu vám ale nemůžeme odpovědět. Zaškrtnutím políčka ve formuláři potvrzujete, že jste se s těmito zásadami seznámil(a). Zpracování nestojí na vašem souhlasu. Údaje nepoužíváme k reklamě, neprodáváme je a neprovádíme s nimi automatizované rozhodování ani profilování.</p>
 
@@ -91,8 +91,8 @@ def cookies_html(co, e, consent_on, ga_id):
 <p>Analytické cookies se načtou <b>až po vašem souhlasu</b>. Do té doby se žádné soubory Google nestahují. Souhlas můžete kdykoli změnit nebo odvolat přes odkaz <a href="#" data-cookie-settings>Nastavení cookies</a> v patičce stránky.</p>'''
         analytics = "Analytické cookies používáme jen pro měření návštěvnosti, a to pouze s vaším souhlasem."
     else:
-        table = '''<p>V tuto chvíli web <b>nepoužívá žádné analytické ani marketingové cookies</b> a nenačítá žádné reklamní nebo sledovací nástroje. Proto vás nežádáme o souhlas lištou.</p>'''
-        analytics = "Analytické ani marketingové cookies v tuto chvíli nepoužíváme. Pokud je někdy zavedeme, použijeme je až po vašem souhlasu a tyto zásady aktualizujeme."
+        table = '''<p>V tuto chvíli web <b>nepoužívá žádné analytické ani marketingové cookies</b> a nenačítá žádné reklamní nebo sledovací nástroje. Návštěvnost měříme anonymně službou Vercel Web Analytics, která cookies nepoužívá ani nic neukládá do vašeho zařízení. Proto vás nežádáme o souhlas lištou.</p>'''
+        analytics = "Analytické ani marketingové cookies v tuto chvíli nepoužíváme (anonymní měření návštěvnosti Vercel Web Analytics cookies nepotřebuje). Pokud je někdy zavedeme, použijeme je až po vašem souhlasu a tyto zásady aktualizujeme."
     return f'''<section><div class="wrap"><div class="prose legal">
 <p class="crumbs" style="color:var(--muted)"><a href="/">Pronájmy Západ</a> › Cookies</p>
 <h1 style="font-size:2.4rem">Zásady používání cookies</h1>
